@@ -42,3 +42,35 @@
 7. For now I wont use ponytail. We have built a solid design doc to use so we can leave code refactoring for the future features section in the design doc
 
 Follow-up on the input expander (OQ-02): the single MCP23017 does not fit (14 usable inputs, no I2C pins free). You chose re-pinning I2C1 to PB6/PB7 (alternative B) together with a 16-input TCA9555 in place of the MCP23017 (alternative A), and the TCA9555PWR in TSSOP-24 ("default").
+## Round 4 answers (verbatim, after the power simplification report)
+Message 1:
+> I took a look at the shopping list doc and I'd like to make some changes to the schematic requirements due to the choice of some components. I will not be using any small sd components. The following components I've identified I could only find as smd:
+> BQ24074RGT
+> MIC5219-3.3
+> TLV75533
+> TPS7A2033
+> TPS2051C
+> USBLC6-2P6
+> I prefer to instead have ic's be either through hole components or separate modules I can easily solder toghether. Also, if the same component can be used in transmitter and receiver then do that, this will help me save money and logistics effort.
+> Also I noticed the tx uses: TPS63000 and TPS63060. Why not just three regulators for 3.3v radio and 3.3v mcu and 5v for usb/misc?
+> Let's discuss the changes before implementing them
+
+Message 2:
+> Chnage the diodes and transistors for te most common off the shelf components possible.
+> Come to think of it,the parts list is a fair bit loated in terms of regulators. there's a buck boost and an ld0 passing through which btw I could not find any buck boost tps boards that output 3.6v.
+> Lets focus on simplyfying the amount of components needed. Look into existing projects and solutions that use the pa lna radio module and borrow from those.
+
+Message 3:
+> Yes, I prefer the power boost class module
+> Dont drop usb esd protection. Instead either look for an existing module that has esd protection for USB or just any compoenent that isn't a small smd one.
+> Yes look into existing projects first to ensure we are using proving power solutions and are not overengineering the transmitter
+
+Message 4 (answers to the report's numbered questions):
+> 1.Runtime is acceptable
+> 2.Choose the option guaranteed to provide a more stable output.
+> 3.The RX radio will be assumed to use a standard radio module without pa lna but it should accomodate for the pa lna radio module if I choose to have it.
+> 4.USB host power can be always on, I see no reason why it should be off.
+> 5.0.5A PTC should be fine.
+> 6.The charge port can be the powerboost's own port.
+> 7.Imeant small smd components
+> 8.We switched to a TCA IO expander because we stablished thats the one that works for the constraints of this project having so many inputs and outputs. If there's no issue keeping it then lets not rewrite for I2C

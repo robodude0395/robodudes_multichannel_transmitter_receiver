@@ -4,7 +4,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 
 **Status key.** `decided` (your decision is in `Decision`). `open` (needs your decision). `superseded` means a later decision replaced it. `open, provisional` (no longer used) meant you left it blank, the design uses the recommended default so work can continue, and **it stays open until you confirm it** (label: *provisional default, user to confirm*). Mark an item decided by writing the decision in its `Decision` line.
 
-**Phase gates** (phases in [design-roadmap.md](design-roadmap.md)). Every question is now decided, so none blocks a phase; the lists record what each phase relies on. Phase 0 exit relies on OQ-02, 07 (cell), 21, 22, 24 and 38. Phase 1 entry relies on OQ-03, 05, 08, 14, 16, 19, 23, 25, 29, 30, 31, 32, 33, 34 and 35. OQ-30 and OQ-31 fix the layout and packet mapping; OQ-19 is built in Phase 1 as the key-value store. **Freeze rule:** the packet format and `Settings` layout freeze at Phase 1 exit with later-gated fields at their defaults; a later change bumps the schema and protocol version with a migration. Phase 2 relies on OQ-11, 15, 26, 27; Phase 3 on OQ-12, 13, 18; Phase 4 on OQ-17; Phase 5c on OQ-09 (deferred there). There is no Phase 5 mixer (OQ-20).
+**Phase gates** (phases in [design-roadmap.md](design-roadmap.md)). Every question is now decided, so none blocks a phase; the lists record what each phase relies on. Phase 0 exit relies on OQ-02, 07 (cell), 21, 22, 24, 44 and 45. Phase 1 entry relies on OQ-03, 05, 08, 14, 16, 19, 23, 25, 29, 30, 31, 32, 33, 34 and 35. OQ-30 and OQ-31 fix the layout and packet mapping; OQ-19 is built in Phase 1 as the key-value store. **Freeze rule:** the packet format and `Settings` layout freeze at Phase 1 exit with later-gated fields at their defaults; a later change bumps the schema and protocol version with a migration. Phase 2 relies on OQ-11, 15, 26, 27; Phase 3 on OQ-12, 13, 18; Phase 4 on OQ-17; Phase 5c on OQ-09 (deferred there). There is no Phase 5 mixer (OQ-20).
 
 **Verification.** Facts checked against datasheets, vendor documents or source are tagged [checked] in the design files; unchecked ones stay [verify].
 
@@ -13,7 +13,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 | ID | Topic | Blocks | Status |
 |----|-------|--------|--------|
 | OQ-01 | MCU choice | none | decided: STM32F411 Black Pill |
-| OQ-02 | Digital input expansion (pin budget), SD card-detect | Phase 0 exit | decided |
+| OQ-02 | Digital input expansion (pin budget), SD card-detect | Phase 0 exit | decided (TCA9555 module or adapter OPEN) |
 | OQ-03 | Programming port and firmware update path | Phase 1 | decided |
 | OQ-04 | Gamepad / Xbox scope for the weird port | 5a, 5b | decided |
 | OQ-05 | Channel count | Phase 1 | decided |
@@ -49,12 +49,14 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 | OQ-35 | Model switching and flash-write policy | Phase 1 | decided |
 | OQ-36 | One-time factory calibration (transmitter battery) | Phase 1, 2 | decided |
 | OQ-37 | Receiver voltage calibrate command | Phase 2 | decided |
-| OQ-38 | Power architecture (pre-regulator, quiet radio LDO) | Phase 0 exit | decided |
+| OQ-38 | Power architecture (pre-regulator, quiet radio LDO) | none | superseded by OQ-44 |
 | OQ-39 | nRF24 IRQ pin use on both ends | Phase 1 | decided |
 | OQ-40 | Receiver hardware | Phase 2 | decided |
 | OQ-41 | Back button: tap cancels, hold saves | none | superseded by OQ-16 |
 | OQ-42 | Display rotation and blind recovery | Phase 1 | decided |
 | OQ-43 | Run the real firmware in Renode or QEMU | none | decided: dropped |
+| OQ-44 | Power architecture v2 (PowerBoost, 5 V rail, MCP1702 radio LDO) | Phase 0 exit | decided |
+| OQ-45 | Parts policy: no small SMD, through-hole or module only, shared TX/RX parts | Phase 0 exit | decided (TCA9555 module OPEN) |
 
 ---
 
@@ -66,8 +68,8 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 - **Question:** How are the 14 digital inputs read on a pin-starved Black Pill?
 - **Options:** (a) direct GPIO (not possible: no spare pins). (b) Button matrix. (c) 74HC165 shift registers (the earlier recommendation, replaced). (d) MCP23S17 SPI expander. (e) One I2C expander: MCP23017 (your first choice) or TCA9555/PCA9555.
 - **Findings (round 3):** the MCP23017 has only 14 usable inputs (GPA7 and GPB7 are output-only [checked: Microchip DS20001952]) for 17 signals, and the three GPIO freed by dropping the shift registers (PC14, PC15, PB1) have no I2C function while every I2C-capable pin was taken. Alternatives A to F were reported; you chose B (re-pin I2C1 to PB6/PB7) with A (a 16-input TCA9555).
-- **Status:** decided
-- **Decision:** One TCA9555PWR (TSSOP-24) at I2C address 0x20 (A0 to A2 low) on I2C1 (PB6 SCL, PB7 SDA, 4.7 kohm pull-ups, 400 kHz), polled in the control tick without blocking and with a bus timeout, no interrupt line. The 14 controls plus charger STAT and USB power-good use its 16 inputs; host over-current goes to PC15. The nRF24 CE moved to PC14 and IRQ to PB1 to free PB6/PB7. SD card-detect is removed. No second expander. You chose alternatives B and A of the round 3 report. Detail: design-hardware.md sections 2 and 7.
+- **Status:** decided (the physical TCA9555 module or adapter is OPEN, see Decision)
+- **Decision:** One TCA9555 at I2C address 0x20 (A0 to A2 low) on I2C1 (PB6 SCL, PB7 SDA, 4.7 kohm pull-ups, 400 kHz), polled in the control tick without blocking and with a bus timeout, no interrupt line. The 14 controls use 14 of its 16 inputs (P1.6 and P1.7 are spare; the charger STAT and power-good lines were dropped in round 4). PC15 is now the USB-present input. The nRF24 CE moved to PC14 and IRQ to PB1 to free PB6/PB7. SD card-detect is removed. No second expander. You chose alternatives B and A of the round 3 report. Round 4 (answer 8): keep the TCA9555 and do not rewrite for I2C unless there is an issue. **OPEN:** the TCA9555 is only made in SSOP, TSSOP, VQFN and WQFN packages and no module was found, so you must pick (a) a PCA9555 or TCA9555 breakout module that names the chip, (b) a TSSOP-24 to DIP adapter with the chip soldered by you, or (c) a DIP part such as the PCF8575 with a new firmware driver (only if you ask). Detail: design-hardware.md sections 2 and 7.
 
 ## OQ-03 Programming port and firmware update path
 - **Question:** UART or USB for the external program port?
@@ -93,10 +95,10 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 
 ## OQ-07 Battery: cell count, then cell make and capacity
 - **Cell count:** decided, 1S Li-ion/LiPo. The 2S power tree is removed.
-- **Capacity:** decided, a protected cell bank of about 2000 mAh. Runtime about 21 h typical [estimate: 2000 mAh x 0.9 / 80 mA at the cell is 22.5 h, rounded down]. A USB gamepad can draw about 0.7 to 0.8 A from the cell [verify], so the protection must allow at least 1.5 A. Charging: 1S power-path charger on its own charge port.
+- **Capacity:** decided, a protected cell bank of about 2000 mAh. Runtime about 15.3 h typical at the budgeted 25 mA backlight and about 13 h at full backlight (earlier buck-boost design: about 21 h) [estimate: 2000 mAh x 0.9 / 117 mA at the cell]. Cell peak is about 1.5 A, so the protected cell must pass at least 2 A. Charging: the PowerBoost 1000C's own micro-B port (round 4, answer 6).
 - **Cell and protection board:** you supply your own; the design assumes a generic protected 1S cell (nothing to decide).
 - **Status:** decided
-- **Decision:** 1S bank of about 2000 mAh (about 21 h); a generic protected cell and protection board, which you supply.
+- **Decision:** 1S bank of about 2000 mAh (about 15 h; you accepted the shorter runtime, round 4 answer 1); a generic protected cell rated at least 2 A, which you supply. A typical 18650 of 2600 to 3500 mAh [verify] gives more.
 
 ## OQ-08 nRF24 data rate, packet rate, retransmit, chip requirement
 - **Recommendation:** 250 kbps (about -94 dBm against about -85 dBm at 1 Mbps [verify]), 100 Hz or 50 Hz as a bind-time property, auto-ack, ARD 750 us (required for ACK payloads under 8 bytes [checked]), ARC 0, ACK payload with dynamic length, 16-bit CRC. Needs the nRF24L01+; a boot readback detects the original chip, not every clone. Detail: design-radio-link.md section 2.
@@ -179,12 +181,12 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 ## OQ-23 Buzzer type
 - **Recommendation:** passive piezo or magnetic buzzer on TIM1 PWM (PA8) so tunes are possible; transistor drive if current exceeds the pin rating; beeps in Phase 1, tunes in Phase 4.
 - **Status:** decided
-- **Decision:** Passive piezo buzzer on TIM1 PWM.
+- **Decision:** Passive piezo buzzer on TIM1 PWM, driven by a through-hole 2N3904. A passive piezo needs no flyback diode, so the earlier diode is removed (round 4).
 
 ## OQ-24 Enclosure, antenna placement, power switch
 - **Earlier recommendation (replaced by the Decision):** antenna on top on an SMA bulkhead with a 2.4 GHz whip, away from battery and metal; hard power switch between cell and regulators; charge, program and weird ports reachable from outside; mechanical sketch in Phase 0.
 - **Status:** decided
-- **Decision:** You handle the enclosure and mechanical design; the module's own antenna is used; the hard power switch between cell and regulators stays.
+- **Decision:** You handle the enclosure and mechanical design; the module's own antenna is used; the hard power switch stays (now on the PowerBoost `EN` pin, EN to GND = off, so charging still works while off). The U.FL jumper J302 (SMD) is removed; the SMA bulkhead J301 stays until you decide.
 
 ## OQ-25 Safety behaviours
 - **Earlier recommendation (replaced by the Decision):** muted start; throttle-high judged on the final value above `L + 200` with `L = -ep_lo`; calibration validity rules; TX and RX dot semantics with `seq_echo` validation. Design-radio-link.md section 6.
@@ -257,16 +259,16 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 - **Question:** Which topology feeds the MCU and the nRF24 PA module, and are the LM2596 or AMS1117 suitable?
 - **Options:** (a) one 3.3 V converter plus a ferrite and capacitor branch to the radio. (b) 1S buck-boost to 3.6 V, then separate digital and quiet radio LDOs. (c) LM2596 or AMS1117.
 - **Recommendation:** (b). The LM2596 is buck-only with 4.5 V minimum input and 5 to 10 mA quiescent; the AMS1117 has 1.1 to 1.3 V dropout and cannot make 3.3 V from a 1S cell [checked]. Feed the Black Pill's 3V3 pin from our digital LDO rather than its onboard regulator [verify the board]. Ripple at the module under 50 mV peak-to-peak is a Phase 0 measurement. The 2S tree is removed.
-- **Status:** decided
-- **Decision:** Option (b): the radio has its own LDO with ferrite and bulk capacitance and the MCU never shares its rail; under 50 mV peak-to-peak stays a Phase 0 gate. The Black Pill 3V3 is fed from the digital LDO, not from the radio LDO. Black Pill USB-C stays unused while the battery path is on (finding in design-hardware.md section 3).
+- **Status:** superseded by OQ-44 (the 3.6 V buck-boost and the TPS and TLV regulators were dropped in round 4; the noise priority is kept)
+- **Decision (history):** Option (b): the radio has its own LDO with ferrite and bulk capacitance and the MCU never shares its rail; under 50 mV peak-to-peak stays a Phase 0 gate. The Black Pill 3V3 is fed from the digital LDO, not from the radio LDO. Black Pill USB-C stays unused while the battery path is on (finding in design-hardware.md section 3).
 
 ## OQ-39 nRF24 IRQ pin use on both ends
 - **Status:** decided
-- **Decision:** Use IRQ on both ends (transmitter PB7, receiver D2), with polling as the fallback.
+- **Decision:** Use IRQ on both ends (transmitter PB1, receiver D2; PB1 replaced PB7 when the I2C1 re-pin took PB6 and PB7), with polling as the fallback.
 
 ## OQ-40 Receiver hardware
 - **Status:** decided
-- **Decision:** Your answer 2: an Arduino Nano or Mini class board with 5 V logic, so no logic converter. Nano class chosen; the nRF24 gets its own 3.3 V LDO (the Nano 3V3 pin is too weak); bench-check the nRF24 output high level at the Nano pins.
+- **Decision:** Your answer 2: an Arduino Nano or Mini class board with 5 V logic, so no logic converter. Nano class chosen; the nRF24 gets its own 3.3 V LDO (the Nano 3V3 pin is too weak), now the same MCP1702-3302E/TO as the transmitter (round 4). The receiver assumes a standard nRF24L01+ module without PA/LNA and the schematic accommodates a PA/LNA module if you fit one (answer 3). Bench-check the nRF24 output high level at the Nano pins.
 
 ## OQ-41 Back button: tap cancels, hold saves
 - **Status:** superseded by OQ-16 (button map)
@@ -280,6 +282,19 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 - **Status:** decided
 - **Decision:** Dropped (HANDOVER). The emulator is GUI and UX only, built from the shared UI and profile code, and does not run the control loop, radio, USB or ADC.
 
+## OQ-44 Power architecture v2
+- **Question:** The earlier chain (BQ24074 charger, TPS63000 buck-boost to 3.6 V, TLV75533 and TPS7A2033 LDOs, TPS63060 5 V boost) used many small SMD parts and was bloated. What replaces it?
+- **Options:** (a) keep the chain. (b) Adafruit PowerBoost 1000C (charge, load share, 5 V boost, charge port) plus the Black Pill regulator plus a TO-92 radio LDO. (c) A 5 V adapter board with an AMS1117 for the radio. (d) A TP4056 plus boost module pair.
+- **Findings:** proven nRF24 PA/LNA projects feed the radio from a dedicated linear 3.3 V regulator with a capacitor at the module. The PowerBoost has no charge-status pins and its LBO pin is not 3.3 V safe, so only USB present (from its `USB` pad) is read. The IP5306 class auto-shuts off at low load and the TP4056 pair has no load sharing, so both were rejected.
+- **Status:** decided
+- **Decision:** Option (b), with your round 4 answers: runtime of about 15 h is acceptable; the radio supply is the more stable option, the MCP1702-3302E/TO (TO-92) with 220 uF and 100 nF at the module; USB host VBUS is always on through a 0.5 A PTC (no switch, no over-current line); the charge port is the PowerBoost's own micro-B; the hard switch moves to the `EN` pin; the battery divider reads `VS`; one P6KE6.8A TVS on the charge `USB` pad. Phase 0 gates: ripple under 50 mV peak-to-peak and no droop below 3.1 V at the module, no LDO oscillation with 220 uF, ADC noise with the radio active. Protected cell at least 2 A. Detail: design-hardware.md sections 3 and 5.
+
+## OQ-45 Parts policy
+- **Question:** Which parts may be used, given you will not solder small SMD parts?
+- **Status:** decided (one item OPEN)
+- **Decision:** No small SMD parts. ICs are through-hole (DIP, TO-92, TO-220) or ready-made modules you can wire together. The same part is used on the transmitter and the receiver where possible (MCP1702-3302E/TO, 10 uF, 220 uF 10 V, 470 uF 10 V, 100 nF, ferrite bead, 2x4 radio socket; 1N5819 on the receiver only). Diodes and transistors are common off-the-shelf parts: 2N3904 (TO-92), 1N4148 (DO-35), 1N5819 (DO-41), P6KE6.8A TVS (DO-15). USB ESD protection stays, built from through-hole diodes: four 1N4148 steering diodes on the USB-A data lines and a P6KE6.8A TVS on each VBUS (no ready-made USB ESD module was found). The microSD socket is replaced by a microSD SPI breakout module, and the backlight transistor is removed (the display `LED` pin is a logic input).
+- **OPEN:** the TCA9555 I2C expander is surface-mount only and no module was verified; you chose to keep it (round 4, answer 8). See OQ-02 for the three options.
+
 ---
 
 ## Appendix: v5 change list
@@ -287,5 +302,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 Applied from HANDOVER and `input`: 1S battery (OQ-07), STM32F411 Black Pill (OQ-01), trainer/PPM dropped (OQ-06), GUI-only emulator and Renode/QEMU dropped (OQ-43), 3-axis gimbals with a top button (OQ-28), plus the earlier answers kept as decided (OQ-04, 10, 36 to 42).
 
 Round 3 (your answers to the open questions, in `open-questions-answers.md`): every question is decided. Design effects: one TCA9555 I2C expander replaces the three 74HC165 (nRF24 CE and IRQ re-pinned to PC14 and PB1, HOST_OC on PC15, SD card-detect removed); 5-pin SWD header with a sense-only 3V3 pin; four radio profiles replace the regional cap (`GlobalCfg` and `RadioCfg` change, bind packet byte 10 carries the link settings); trim as per-side scaling; receiver pack monitor (2S to 4S, BEC, cell auto-detect); Xbox-style button map; no startup mute and no throttle lockout; flash writes wait for a mute; mixer and Phase 5 removed, later phases renumbered 5a to 5d (`Settings` is 976 B); dropped and deferred features are in design-future-features.md.
+
+Round 4 (power simplification, your answers in `open-questions-answers.md`): OQ-38 is superseded by OQ-44 and OQ-45 is new. The BQ24074, TPS63000, TPS63060, TLV75533, TPS7A2033, TPS2051C, USBLC6, MIC5219 and SS14 are replaced by the PowerBoost 1000C module, a PTC and always-on host VBUS, the MCP1702-3302E/TO TO-92 radio LDO, TVS and 1N4148 clamps, and a 1N5819; the transmitter and receiver share parts; the microSD socket becomes a module; the backlight transistor, buzzer flyback diode and U.FL jumper are removed; USB present replaces host over-current on PC15; the TCA9555 stays with its module OPEN. Runtime is about 15 h on 2000 mAh; the protected cell must pass 2 A.
 
 Earlier effects still in force: pin map for the 48-pin Black Pill (nRF24 on SPI1 PB3 to PB5, no spare GPIO); flash key-value store in F411 sectors 6 and 7; 2S power tree removed; trainer, PPM timer, `TrainerCfg` and SetTrainer removed; three Black Pill risks (no spare GPIO, USB-C sharing PA11/PA12 with the weird port, ADC feed noise). Older review logs are not carried forward; v4 files are in `docs/backup-v4/`.

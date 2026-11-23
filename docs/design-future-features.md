@@ -33,7 +33,12 @@ Part of [design.md](design.md). This file lists features that were dropped from 
 | Second input expander | Another I2C expander (addresses 0x21 to 0x27) for more inputs | Not needed; one TCA9555 is enough | OQ-02 |
 | SD card-detect signal | A detect pin on the SD socket | The module has no detect pin; presence is found by mount attempt and polling | OQ-02 |
 | MCP23017 as the expander | The part you first chose | Only 14 usable inputs for 17 signals (GPA7 and GPB7 are output-only) | OQ-02 |
-| SMA bulkhead antenna | An external whip on a bulkhead connector | You use the module's own antenna (the schematic still has J301 and J302) | OQ-24 |
+| SMA bulkhead antenna | An external whip on a bulkhead connector | You use the module's own antenna (the schematic still has J301; the U.FL jumper J302 is removed) | OQ-24 |
+| BQ24074 charger, TPS63000 buck-boost, TPS63060 5 V boost, TLV75533 and TPS7A2033 LDOs | The earlier power chain with a 3.6 V rail | Too many small SMD parts; replaced by the PowerBoost 1000C module and an MCP1702 radio LDO | OQ-44 |
+| USB-C charge port | A separate USB-C charge connector | The charge port is the PowerBoost's own micro-B | OQ-44 |
+| TPS2051C VBUS switch, PB2 enable and host over-current input | MCU-controlled USB host power with a fault line | Host VBUS is always on behind a 0.5 A PTC | OQ-44 |
+| USBLC6-2 ESD ICs | Small SMD USB ESD protection | Replaced by through-hole 1N4148 steering diodes and P6KE6.8A TVS diodes | OQ-45 |
+| Charger status and power-good inputs | CHG_STAT and USB_PGOOD on the expander | The PowerBoost does not break them out; USB present on PC15 replaces them | OQ-44 |
 | Trainer/PPM port | A PPM trainer connector | Out of scope | OQ-06 |
 | Renode or QEMU firmware emulation | Running the real firmware on a desktop | The emulator is GUI and UX only | OQ-43 |
 | Fourth gimbal axis | A fourth analog axis per gimbal | Three axes plus a button | OQ-28 |
