@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Generate hardware/transmitter/BOM.md from the KiCad root schematic via kicad-cli."""
+"""Generate hardware/<transmitter|receiver>/BOM.md from the KiCad root schematic via kicad-cli.
+
+Usage: make_bom.py [transmitter|receiver|shopping ...]   (no argument builds all three)
+"shopping" writes hardware/BOM-shopping.md: both boards merged, total quantity per part.
+"""
 import csv, os, re, subprocess, sys, tempfile
 from datetime import date
 
-HW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "transmitter")
-SCH = os.path.join(HW, "transmitter.kicad_sch")
-OUT = os.path.join(HW, "BOM.md")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TARGETS = ("transmitter", "receiver")
 
 # ---- Classification rules (edit here). First matching rule wins. ----
 # (section, reference-prefix regex or None, keyword regex on Value+Description or None)
@@ -69,7 +72,14 @@ def compress(refs):
 def esc(s):
     return (s.strip() or "-").replace("|", "\\|").replace("\n", " ")
 
-def main():
+def sortkey(item):
+    val, _, _, refs = item
+    mag = magnitude(val) if refs[0][0] in "RC" else None
+    return (0, mag, natkey(val)) if mag is not None else (1, 0, natkey(val))
+def build(name, write=True):
+    HW = os.path.join(ROOT, name)
+    SCH = os.path.join(HW, name + ".kicad_sch")
+    OUT = os.path.join(HW, "BOM.md")
     with tempfile.TemporaryDirectory() as td:
         tmp = os.path.join(td, "bom.csv")
         cmd = ["kicad-cli", "sch", "export", "bom", SCH, "-o", tmp,
@@ -98,15 +108,13 @@ def main():
     for (sec, val, fp, desc, dnp), refs in groups.items():
         sections.setdefault(sec, []).append((val, desc + (" (DNP)" if dnp else ""), fp, refs))
 
-    def sortkey(item):
-        val, _, _, refs = item
-        mag = magnitude(val) if refs[0][0] in "RC" else None
-        return (0, mag, natkey(val)) if mag is not None else (1, 0, natkey(val))
+    if not write:
+        return sections
 
-    lines = ["# Bill of Materials", "",
+    lines = [f"# Bill of Materials ({name})", "",
              f"- Generated: {date.today().isoformat()}",
-             "- Source: `hardware/transmitter/transmitter.kicad_sch` (all sheets)",
-             "- Regenerate: `python3 hardware/tools/make_bom.py`", "",
+             f"- Source: `hardware/{name}/{name}.kicad_sch` (all sheets)",
+             f"- Regenerate: `python3 hardware/tools/make_bom.py {name}`", "",
              "## Summary", "", "| Section | Lines | Parts |", "|---|---|---|"]
     tl = tp = 0
     for sec in ORDER:
@@ -125,7 +133,79 @@ def main():
             lines.append(f"| {len(refs)} | {esc(val)} | {esc(desc)} | {compress(refs)} | {esc(fp)} |")
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"BOM.md written: {tl} lines, {tp} parts ({summary})")
+    print(f"{name}/BOM.md written: {tl} lines, {tp} parts ({summary})")
 
+BOARD = {"transmitter": "TX", "receiver": "RX"}
+PASSIVES = {"Resistors", "Capacitors", "Inductors and ferrites"}
+GENERIC = {"Resistor", "Capacitor", "Unpolarized capacitor", "Polarized capacitor",
+           "Inductor", "Ferrite bead"}
+def shopping():
+    """Merge both boards into one list of total quantities (DNP parts are not bought).
+
+    Passives merge on value alone (notes in brackets and descriptions are folded into a
+    Notes column). Connectors merge on description, so Servo 1-8 become one line.
+    """
+    merged = {}
+    for n in TARGETS:
+        for sec, items in build(n, write=False).items():
+            for val, desc, fp, refs in items:
+                if desc.endswith(" (DNP)"):
+                    continue
+                nval = re.sub(r"\s*\(.*?\)", "", val).strip() or val
+                if sec in PASSIVES:
+                    key = (nval, None)
+                elif sec == "Connectors":
+                    key = (None, desc)
+                else:
+                    key = (nval, desc)
+                e = merged.setdefault(sec, {}).setdefault(key, {"refs": [], "vals": [], "descs": [], "by": {}})
+                e["refs"].extend(refs)
+                e["by"][n] = e["by"].get(n, 0) + len(refs)
+                for lst, x in ((e["vals"], val), (e["descs"], desc)):
+                    if x not in lst:
+                        lst.append(x)
+    lines = ["# Shopping list (transmitter + receiver)", "",
+             f"- Generated: {date.today().isoformat()}",
+             "- Source: both board schematics, one transmitter and one receiver",
+             "- Regenerate: `python3 hardware/tools/make_bom.py shopping`",
+             "- Board column: TX = transmitter only, RX = receiver only, both = used on both (per-board counts shown).",
+             "- Parts marked DNP are left out. Buy spares on top of these quantities.",
+             "TOTAL_PLACEHOLDER", ""]
+    total = 0
+    for sec in ORDER:
+        if sec not in merged:
+            continue
+        rows = []
+        for (nval, ndesc), e in merged[sec].items():
+            if sec in PASSIVES:
+                label = nval
+                notes = "; ".join(d for d in e["descs"] if d not in GENERIC)
+            elif sec == "Connectors":
+                v = sorted(e["vals"], key=natkey)
+                label = ", ".join(v) if len(v) <= 2 else f"{v[0]} ... {v[-1]} ({len(v)} labels)"
+                notes = ndesc
+            else:
+                label, notes = nval, ndesc
+            by = e["by"]
+            used = "both: " + ", ".join(f"{BOARD[b]} {by[b]}" for b in TARGETS) if len(by) > 1 \
+                else BOARD[next(iter(by))] + " only"
+            rows.append((label, notes, len(e["refs"]), e["refs"], used))
+        rows.sort(key=lambda r: sortkey((r[0], "", "", r[3])))
+        lines += [f"## {sec}", "", "| Qty | Board | Value | Notes |", "|---|---|---|---|"]
+        for label, notes, q, _, used in rows:
+            lines.append(f"| {q} | {used} | {esc(label)} | {esc(notes)} |")
+            total += q
+        lines.append("")
+    lines[lines.index("TOTAL_PLACEHOLDER")] = f"- Total parts: {total}"
+    with open(os.path.join(ROOT, "BOM-shopping.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines).rstrip("\n") + "\n")
+    print(f"BOM-shopping.md written: {total} parts")
+def main():
+    names = sys.argv[1:] or list(TARGETS) + ["shopping"]
+    for n in names:
+        if n not in TARGETS + ("shopping",):
+            sys.exit(f"make_bom: unknown target {n!r}, use one of {', '.join(TARGETS)}, shopping")
+    for n in names:
+        shopping() if n == "shopping" else build(n)
 if __name__ == "__main__":
     main()
