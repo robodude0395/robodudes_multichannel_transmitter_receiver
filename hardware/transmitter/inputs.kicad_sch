@@ -3744,237 +3744,6 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 173.99 62.23 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e5320511-2b17-496d-aa27-af135943a581")
-		(property "Reference" "R416"
-			(at 170.18 59.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 177.8 59.69 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 173.99 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 173.99 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 173.99 62.23 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cbba3966-4508-4875-86f2-551cb66a5516")
-		)
-		(pin "2"
-			(uuid "6e82070e-37c9-42f9-a534-cd2c95d44bb5")
-		)
-		(instances
-			(project "transmitter"
-				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/cbced166-df4f-4172-96fb-c51c0b8a4122"
-					(reference "R416")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 173.99 68.58 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "c33d3114-a5a5-444b-b362-d1e33306f9db")
-		(property "Reference" "R417"
-			(at 170.18 66.04 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 177.8 66.04 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 173.99 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 173.99 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 173.99 68.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "04e5a055-c56d-440c-a304-e8aa1ba923a0")
-		)
-		(pin "2"
-			(uuid "76391464-a057-404b-bfda-7cabb7acdb2e")
-		)
-		(instances
-			(project "transmitter"
-				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/cbced166-df4f-4172-96fb-c51c0b8a4122"
-					(reference "R417")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 173.99 74.93 90)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "6a2d9d06-cb60-4465-8a8b-ecf474b1c891")
-		(property "Reference" "R418"
-			(at 170.18 72.39 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 177.8 72.39 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 173.99 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 173.99 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 173.99 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2fa4cd8d-d2dd-4c1b-bf1b-16e7ffc13396")
-		)
-		(pin "2"
-			(uuid "d1247576-7f66-44d3-a595-13cac1f04a4b")
-		)
-		(instances
-			(project "transmitter"
-				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/cbced166-df4f-4172-96fb-c51c0b8a4122"
-					(reference "R418")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
 		(at 91.44 198.12 90)
 		(unit 1)
 		(exclude_from_sim no)
@@ -6252,36 +6021,6 @@
 		)
 		(uuid "237c93c4-e7a5-456d-8db8-1d4f543ff086")
 	)
-	(global_label "CHG_STAT"
-		(at 180.34 62.23 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "016c496a-428e-43a8-ba6a-ad0dc683d5ff")
-	)
-	(global_label "USB_PGOOD"
-		(at 180.34 68.58 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "9ce1d30c-2389-42af-b8c4-69973c996645")
-	)
-	(global_label "HOST_OC"
-		(at 180.34 74.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c19de5ec-c153-4168-9264-99f24fe368b4")
-	)
 	(symbol
 		(lib_id "power:+3V3")
 		(at 256.54 99.06 0)
@@ -6744,7 +6483,7 @@
 		)
 		(uuid "470e83ca-c6da-4db8-a61f-0034b31da420")
 	)
-	(text "- U404 TCA9555, I2C 0x20, polled (no INT)\n- P00-P15 controls, P16 CHG_STAT, P17 USB_PGOOD\n- HOST_OC goes to MCU PC15; SD has no CD line\n- Switch inputs 10k pull-ups; analog 100R + 100nF\n- ANA_3V3 ferrite must match VDDA [verify]"
+	(text "- U404 TCA9555, I2C 0x20, polled; part OPEN (module/adapter)\n- P00-P15 controls; P16 and P17 are spare (no connect)\n- Switch inputs 10k pull-ups; analog 100R + 100nF\n- ANA_3V3 ferrite must match VDDA [verify]"
 		(exclude_from_sim no)
 		(at 313.69 196.85 0)
 		(effects
@@ -8120,24 +7859,6 @@
 		(uuid "9afff263-1008-4065-a0b7-eca2ab4b928d")
 	)
 	(junction
-		(at 165.1 49.53)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1952fd11-a9cb-4d54-a571-571ef7ed364a")
-	)
-	(junction
-		(at 165.1 62.23)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "32bba5fe-bf68-4b1a-b12c-04120b2fb215")
-	)
-	(junction
-		(at 165.1 68.58)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "09d8bc00-89fc-4485-9ddb-29275fff632c")
-	)
-	(junction
 		(at 168.91 198.12)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8738,50 +8459,6 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 49.53)
-			(xy 165.1 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3884c4b3-6cef-4a4f-9556-884da309c581")
-	)
-	(wire
-		(pts
-			(xy 165.1 55.88)
-			(xy 165.1 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "28ac4ff9-3c9d-42f4-8b94-a172aad79a51")
-	)
-	(wire
-		(pts
-			(xy 165.1 62.23)
-			(xy 165.1 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d47f0a1b-f91d-4fa5-8806-c1bd4b8ab311")
-	)
-	(wire
-		(pts
-			(xy 165.1 68.58)
-			(xy 165.1 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eb0b9aa3-4527-4433-9010-3e9754127aa2")
-	)
-	(wire
-		(pts
 			(xy 165.1 43.18)
 			(xy 165.1 40.64)
 		)
@@ -8834,72 +8511,6 @@
 			(type default)
 		)
 		(uuid "513a8aed-3e66-46c7-884f-e30a8c046d0c")
-	)
-	(wire
-		(pts
-			(xy 165.1 62.23)
-			(xy 170.18 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5abe6e39-0714-4223-adec-9d45bc2154bb")
-	)
-	(wire
-		(pts
-			(xy 177.8 62.23)
-			(xy 180.34 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9bbc1084-25ce-41ab-94ea-3d6584e25d61")
-	)
-	(wire
-		(pts
-			(xy 165.1 68.58)
-			(xy 170.18 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7e5018e2-8f07-4e6d-a981-37e46302ea4b")
-	)
-	(wire
-		(pts
-			(xy 177.8 68.58)
-			(xy 180.34 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "867903f7-0161-48d9-a75a-7131affaa22e")
-	)
-	(wire
-		(pts
-			(xy 165.1 74.93)
-			(xy 170.18 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f5a13b00-762a-4864-9b4d-38e974540121")
-	)
-	(wire
-		(pts
-			(xy 177.8 74.93)
-			(xy 180.34 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "63712f2c-e5d8-443f-881a-f6952455ff18")
 	)
 	(wire
 		(pts
@@ -10374,48 +9985,6 @@
 	)
 	(wire
 		(pts
-			(xy 274.32 154.94)
-			(xy 276.86 154.94)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "446753ee-d6e7-4f72-a20c-2abc8eab5701")
-	)
-	(global_label "CHG_STAT"
-		(at 276.86 154.94 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "3c15e744-6bf4-4687-b3f2-8f24e2b36659")
-	)
-	(wire
-		(pts
-			(xy 274.32 157.48)
-			(xy 276.86 157.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c2bedadc-6eef-48f9-bf55-8f8fde8b7962")
-	)
-	(global_label "USB_PGOOD"
-		(at 276.86 157.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c0a875a3-0f15-4f25-b802-0e9a9f47b76c")
-	)
-	(wire
-		(pts
 			(xy 238.76 116.84)
 			(xy 236.22 116.84)
 		)
@@ -11072,7 +10641,7 @@
 				)
 			)
 		)
-		(property "Description" "16-bit I/O expander, I2C and SMBus interface, interrupts, w/ pull-ups, TSSOP-24 package"
+		(property "Description" "OPEN: TCA9555 module or adapter not verified (SMD chip, user to choose)"
 			(at 256.54 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -11163,6 +10732,14 @@
 				)
 			)
 		)
+	)
+	(no_connect
+		(at 274.32 154.94)
+		(uuid "24541f2a-c3c8-4a84-9cb7-8d9ab2f1154a")
+	)
+	(no_connect
+		(at 274.32 157.48)
+		(uuid "d2fa9394-2bda-44c4-9902-2625f4693993")
 	)
 	(sheet_instances
 		(path "/"

@@ -2351,16 +2351,8 @@
 		)
 	)
 	(no_connect
-		(at 193.04 106.68)
-		(uuid "33cf7727-f1e1-467b-bf45-a26f80e5aa0b")
-	)
-	(no_connect
 		(at 228.6 63.5)
 		(uuid "d89eb216-a03a-451c-9ec6-cc476f752cde")
-	)
-	(no_connect
-		(at 228.6 111.76)
-		(uuid "f212457b-ed73-4110-83ee-1f3ba4c5d1bc")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2757,16 +2749,6 @@
 			)
 		)
 	)
-	(global_label "HOST_VBUS_EN"
-		(at 259.08 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f572b124-0ba4-4365-9902-f1063d43e43a")
-	)
 	(symbol
 		(lib_id "power:GND")
 		(at 254 109.22 0)
@@ -2864,7 +2846,7 @@
 		)
 		(uuid "9f146474-e010-4afe-9512-3cb711d6e1c1")
 	)
-	(text "- Pin numbers follow the Black Pill table [verify]\n- PB2 is BOOT1 and must read low (R201)\n- PA9/PA10 on the program port, SWD on J202 (3V3 sense via R203)\n- PB6/PB7 = I2C1 (TCA9555); NRF_CE PC14, NRF_IRQ PB1, HOST_OC PC15\n- PA0 is the board KEY button; never use the Black Pill USB-C with the USB-A host"
+	(text "- Pin numbers follow the Black Pill table [verify]\n- PB2 is BOOT1 and must read low (R201), no other use\n- PA9/PA10 on the program port, SWD on J202 (3V3 sense via R203)\n- PB6/PB7 = I2C1 (TCA9555); NRF_CE PC14, NRF_IRQ PB1, USB_PRESENT PC15\n- 5V pins 18/40 on +5V from the PowerBoost; 3V3 comes from the Black Pill LDO\n- PA0 is the board KEY button; never use the Black Pill USB-C with the USB-A host"
 		(exclude_from_sim no)
 		(at 144.78 153.67 0)
 		(effects
@@ -2877,7 +2859,7 @@
 	)
 	(rectangle
 		(start 143.51 147.32)
-		(end 226.61 164.72)
+		(end 226.61 170.18)
 		(stroke
 			(width 0.2)
 			(type default)
@@ -2947,7 +2929,7 @@
 		)
 		(uuid "37483103-b155-4de4-953f-f178f796b97e")
 	)
-	(global_label "HOST_OC"
+	(global_label "USB_PRESENT"
 		(at 228.6 71.12 0)
 		(effects
 			(font
@@ -3415,12 +3397,6 @@
 		(color 0 0 0 0)
 		(uuid "0f9b4766-b397-48be-86b0-214ccddb984d")
 	)
-	(junction
-		(at 254 101.6)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5143ac04-8d46-4da7-b872-956078465af6")
-	)
 	(rectangle
 		(start 148.59 44.45)
 		(end 300.99 143.51)
@@ -3526,17 +3502,6 @@
 	)
 	(wire
 		(pts
-			(xy 245.11 106.68)
-			(xy 245.11 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "72c21904-1900-4d23-9f61-6f95c0b66368")
-	)
-	(wire
-		(pts
 			(xy 226.06 109.22)
 			(xy 233.68 109.22)
 		)
@@ -3611,17 +3576,6 @@
 			(type default)
 		)
 		(uuid "48309d6e-ee5a-4166-bf4f-73925436cc33")
-	)
-	(wire
-		(pts
-			(xy 254 101.6)
-			(xy 259.08 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0621c845-6f67-4b24-985c-6253e65422fb")
 	)
 	(wire
 		(pts
@@ -4406,6 +4360,163 @@
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/4bedd872-fc65-489a-a88a-62d82545ca27"
 					(reference "J202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "+5V"
+		(at 193.04 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2c497606-7e32-4bb9-8608-445fcf0bf714")
+	)
+	(wire
+		(pts
+			(xy 228.6 111.76)
+			(xy 228.6 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb4d60d8-67f9-48b2-a5c2-b8861dc7ef03")
+	)
+	(wire
+		(pts
+			(xy 228.6 114.3)
+			(xy 238.76 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "88507b62-e615-43fa-92f4-38d210993a70")
+	)
+	(global_label "+5V"
+		(at 238.76 114.3 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "079222d2-1608-4283-8633-8b8fc76767f8")
+	)
+	(wire
+		(pts
+			(xy 245.11 106.68)
+			(xy 245.11 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43e91e04-8e9f-4d3a-81df-b013ee658e9c")
+	)
+	(wire
+		(pts
+			(xy 245.11 111.76)
+			(xy 245.11 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f72c950c-9b72-4a72-b36b-ea37c9c93e33")
+	)
+	(junction
+		(at 245.11 111.76)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3d387988-2e68-4678-9b52-2b5c9943fbac")
+	)
+	(wire
+		(pts
+			(xy 245.11 111.76)
+			(xy 247.65 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d527ca59-7c20-4e08-8c33-2f3f1128db87")
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 247.65 111.76 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3a45493c-8092-4a6c-901d-87f7c1cc519c")
+		(property "Reference" "#FLG0221"
+			(at 247.65 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 251.46 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 247.65 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 247.65 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 247.65 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d5cc313e-5e32-49a5-ab6a-4d49da708629")
+		)
+		(instances
+			(project "transmitter"
+				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/4bedd872-fc65-489a-a88a-62d82545ca27"
+					(reference "#FLG0221")
 					(unit 1)
 				)
 			)

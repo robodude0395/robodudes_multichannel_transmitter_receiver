@@ -224,7 +224,7 @@
 		)
 		(uuid "3b179303-5f66-4244-a9f4-8d74410eadaa")
 	)
-	(text "USB-C charger, 3.6 V buck-boost,\n3.3 V LDOs, 5 V host boost"
+	(text "PowerBoost 1000C, 5 V rail,\nradio LDO, USB host fuse"
 		(exclude_from_sim no)
 		(at 30.48 152.4 0)
 		(effects
@@ -235,7 +235,7 @@
 		)
 		(uuid "6e9a5ea9-ba81-482e-9fab-e885e152563a")
 	)
-	(text "3x 74HC165 switch chain,\ngimbal and pot front end"
+	(text "TCA9555 I2C expander (module OPEN),\ngimbal and pot front end"
 		(exclude_from_sim no)
 		(at 279.4 152.4 0)
 		(effects
@@ -292,7 +292,7 @@
 		)
 		(uuid "e128fc08-0ea2-45b1-87d0-4fc13621fdaa")
 	)
-	(text "rails: +3V3, +3V6, +3V3_RF, +5V_HOST"
+	(text "rails: +5V, +3V3, +3V3_RF"
 		(exclude_from_sim no)
 		(at 123.19 121.92 0)
 		(effects
@@ -326,7 +326,7 @@
 		)
 		(uuid "d588ad25-723b-405a-b018-7185186d8bd7")
 	)
-	(text "VBAT_SENSE, HOST_VBUS_EN"
+	(text "VBAT_SENSE, USB_PRESENT"
 		(exclude_from_sim no)
 		(at 123.19 135.89 0)
 		(effects
@@ -445,7 +445,7 @@
 		)
 		(uuid "07fb9578-1376-4f55-bc77-dbca2d2c0812")
 	)
-	(text "SR_*, AXIS, POT"
+	(text "I2C, AXIS, POT"
 		(exclude_from_sim no)
 		(at 246.38 127 0)
 		(effects
