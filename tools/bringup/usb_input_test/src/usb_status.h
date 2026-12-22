@@ -34,7 +34,13 @@ struct HidSlot {
   HidParseResult parse;
   uint16_t descLen;
   uint8_t rawLen;
-  uint8_t raw[8];  // first bytes of the last report
+  uint8_t raw[8];  // first bytes of the last report (zero padded)
+  uint8_t daddr;     // device address the slot belongs to (callbacks give daddr and idx)
+  uint8_t armState;  // result of the last tuh_hid_receive_report: 0 never tried, 1 OK, 2 FAIL
+  uint16_t lastLen;  // length in bytes of the last report callback
+  uint32_t rxCount;  // report callbacks since mount (includes empty and undecodable ones)
+  uint32_t armFails; // failed receive arm calls since mount
+  uint32_t decFails; // reports the decoder rejected (unknown report ID)
   HidDesc desc;
   HidLive live;
 };

@@ -67,7 +67,12 @@ Hubs are not supported (`CFG_TUH_HUB 0`, one device).
      Bars with a negative minimum fill from the centre, others from the left.
    - Hat switch as text (N NE E SE S SW W NW, `-` released), up to 2 hats. Truncation tags `AX>8`, `BTN>32`, `FLD>64`, `RPT>8`.
    - Button grid, up to 32 boxes in 2 rows. Box 1 to 9 show `1`..`9`, then `A` = 10, `B` = 11 ... `W` = 32. Lit = pressed.
-     Row `Btn: 1 4 12` lists pressed button numbers in decimal.
+   - Bottom row, diagnostics (replaces the old `Btn:` list): `RRRRR LL+ HHHHHHHHHHHHHHHH` = reports received since attach (modulo 100000),
+     last report length in bytes, receive-arm result (`+` OK, `!` FAIL and the row turns red, `?` never tried), first 8 raw bytes in hex.
+     Troubleshooting when values do not move: `RRRRR` stays 0 = no report ever arrived (check `?`/`!`; the endpoint was not armed or the device sends nothing);
+     `RRRRR` counts up but the hex never changes = the device sends constant data (check it in a PC gamepad tester);
+     hex changes but the bars do not = decoder or descriptor mismatch, compare the length `LL` with the descriptor's report size (and report ID byte);
+     `LL` = 0 = the transfer failed. The `/s` rate in the summary row is the number of reports that decoded.
    - Mouse: relative X, Y, wheel as running sum and last delta, plus buttons. Keyboard: pressed key names (`A`, `Enter`, `LShift`, `F5`).
    - A device with several HID interfaces (for example keyboard + mouse): the view switches between interfaces with known inputs every 3 s.
    - A HID device with no recognised inputs (vendor-only reports) shows `HID OK, no known inputs` and the first raw report bytes.

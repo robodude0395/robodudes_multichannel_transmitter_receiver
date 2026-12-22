@@ -271,18 +271,23 @@ void drawGrid() {
   c.buttonsValid = true;
 }
 
+// Diagnostics line (bottom row), 26 columns: "RRRRR LL A HHHHHHHHHHHHHHHH"
+// reports received since attach (mod 100000), last report length in bytes, receive-arm result
+// (+ OK, ! FAIL, ? never tried), first 8 bytes of the last raw report in hex.
 void drawList() {
   char buf[40] = "";
-  if (!m.rawMode && m.nButtons > 0) {
-    int o = snprintf(buf, sizeof buf, "Btn:");
-    int count = 0;
-    for (int i = 0; i < 32 && o < COLS - 2; i++)
-      if (m.buttons >> i & 1) { o += snprintf(buf + o, sizeof buf - o, " %d", i + 1); count++; }
-    if (count == 0) snprintf(buf, sizeof buf, "Btn: none (%u)", (unsigned)m.nButtons);
+  uint16_t col = cGrey();
+  if (m.s) {
+    const HidSlot& s = *m.s;
+    char hex[17];
+    for (int i = 0; i < 8; i++) snprintf(hex + i * 2, 3, "%02X", i < s.rawLen ? s.raw[i] : 0);
+    const char arm = s.armState == 1 ? '+' : (s.armState == 2 ? '!' : '?');
+    snprintf(buf, sizeof buf, "%5lu %2u%c %s", (unsigned long)(s.rxCount % 100000UL),
+             (unsigned)(s.lastLen > 99 ? 99 : s.lastLen), arm, hex);
+    col = s.armState == 2 ? cRed() : cGrey();
   }
-  drawText(0, Y_LIST, cWhite(), buf, c.list);
+  drawText(0, Y_LIST, col, buf, c.list);
 }
-
 void resetCache() {
   memset(&c, 0, sizeof c);
   for (int i = 0; i < MAX_ROWS; i++) c.rowFill[i] = -1000;

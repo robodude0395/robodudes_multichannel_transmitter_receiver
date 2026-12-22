@@ -100,6 +100,16 @@ void noVbusSensing() {
   USB_OTG_FS->GCCFG &= ~(USB_OTG_GCCFG_VBUSASEN | USB_OTG_GCCFG_VBUSBSEN);
 }
 
+// Request the next report on a slot's interrupt IN endpoint and record the result.
+void armReceive(HidSlot& s) {
+  const uint8_t idx = (uint8_t)(&s - g_usb.slots);
+  if (tuh_hid_receive_report(s.daddr, idx)) {
+    s.armState = 1;
+  } else {
+    s.armState = 2;
+    s.armFails++;
+  }
+}
 }  // namespace
 
 extern "C" {
@@ -159,6 +169,7 @@ void tuh_hid_mount_cb(uint8_t daddr, uint8_t idx, uint8_t const* desc, uint16_t 
   HidSlot& s = g_usb.slots[idx];
   memset(&s, 0, sizeof s);
   s.active = true;
+  s.daddr = daddr;
   s.itfProto = tuh_hid_interface_protocol(daddr, idx);
   s.descLen = len;
   if (desc == NULL || len == 0) {
@@ -168,27 +179,35 @@ void tuh_hid_mount_cb(uint8_t daddr, uint8_t idx, uint8_t const* desc, uint16_t 
     s.parse = hidParse(desc, len, s.desc);
   }
   hidLiveClear(s.live);
-  tuh_hid_receive_report(daddr, idx);
+  armReceive(s);
+  // tuh_mount_cb may have run before this callback: recompute the verdict so the order of the
+  // two callbacks does not matter.
+  if (g_usb.stage == STAGE_MOUNTED) updateVerdictAtMount();
   bump();
 }
-
 void tuh_hid_umount_cb(uint8_t daddr, uint8_t idx) {
   (void)daddr;
   if (idx < USB_MAX_HID) memset(&g_usb.slots[idx], 0, sizeof g_usb.slots[idx]);
   bump();
 }
-
 void tuh_hid_report_received_cb(uint8_t daddr, uint8_t idx, uint8_t const* report, uint16_t len) {
-  if (idx < USB_MAX_HID && g_usb.slots[idx].active) {
+  if (idx < USB_MAX_HID && g_usb.slots[idx].active && g_usb.slots[idx].daddr == daddr) {
     HidSlot& s = g_usb.slots[idx];
-    if (s.parse == HP_OK) hidDecode(s.desc, s.live, report, len);
+    s.rxCount++;
+    s.lastLen = len;
     s.rawLen = len > sizeof s.raw ? (uint8_t)sizeof s.raw : (uint8_t)len;
+    memset(s.raw, 0, sizeof s.raw);
     memcpy(s.raw, report, s.rawLen);
-    if (s.parse != HP_OK) s.live.reports++;
+    if (s.parse == HP_OK) {
+      if (!hidDecode(s.desc, s.live, report, len)) s.decFails++;
+    } else {
+      s.live.reports++;
+    }
+    armReceive(s);  // TinyUSB 0.19 needs a new request after every report
+  } else {
+    tuh_hid_receive_report(daddr, idx);
   }
-  tuh_hid_receive_report(daddr, idx);
 }
-
 }  // extern "C"
 
 void usbHostInit() {

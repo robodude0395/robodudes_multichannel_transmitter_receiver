@@ -23,9 +23,17 @@ bool hidDecode(const HidDesc& d, HidLive& live, const uint8_t* report, uint16_t 
   const uint8_t* data = report;
   uint16_t dlen = len;
   if (d.usesIds) {
-    id = report[0];
-    data = report + 1;
-    dlen = (uint16_t)(len - 1);
+    // Normally the first byte is the report ID. One tolerated exception: a descriptor with a
+    // single report ID whose reports arrive exactly as long as the data without the ID byte
+    // (a device that leaves the ID out). The length decides, not the first byte.
+    const bool bare = d.nReports == 1 && len == (uint16_t)((d.reports[0].bits + 7) / 8);
+    if (bare) {
+      id = d.reports[0].id;
+    } else {
+      id = report[0];
+      data = report + 1;
+      dlen = (uint16_t)(len - 1);
+    }
   }
   bool known = false;
   for (int r = 0; r < d.nReports; r++)
