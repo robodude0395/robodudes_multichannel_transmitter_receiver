@@ -1,0 +1,329 @@
+#include "hid_view.h"
+#include <stdio.h>
+#include <string.h>
+#include "hid_names.h"
+#include "hid_report.h"
+#include "lcd.h"
+#include "ui_colors.h"
+#include "usb_host.h"
+
+namespace {
+
+// ---- layout (pixels) -------------------------------------------------------
+const int ROW_H = 9;
+const int Y_HEADER = 0;
+const int Y_SUMMARY = 9;
+const int Y_ROWS = 18;          // up to 8 rows of 9 px: 18..89
+const int MAX_ROWS = 8;
+const int Y_HAT = 92;
+const int Y_GRID = 101;         // two rows of 16 boxes, 10 px pitch: 101..120
+const int Y_LIST = 121;
+const int BOX = 9;
+const int BAR_X = 20, BAR_W = 70, BAR_H = 7;
+const int TXT_X = 92;
+const int COLS = 26;
+const uint32_t SLOT_ROTATE_MS = 3000;
+const uint32_t BUDGET_US = 6000;  // LCD time per UI tick
+
+enum Widget { W_HEADER, W_SUMMARY, W_ROW0, W_HAT = W_ROW0 + MAX_ROWS, W_GRID, W_LIST, W_COUNT };
+
+struct Cache {
+  char header[COLS + 1];
+  char summary[COLS + 1];
+  char hat[COLS + 1];
+  char list[COLS + 1];
+  char rowTxt[MAX_ROWS][COLS + 1];
+  int rowFill[MAX_ROWS];
+  uint32_t buttons;
+  bool buttonsValid;
+  uint8_t buttonsShown;
+};
+
+Cache c;
+bool g_needClear = true;
+int g_slot = -1;
+uint32_t g_slotSince = 0;
+int g_cursor = 0;
+uint32_t g_rateMs = 0;
+uint32_t g_rateLast = 0;
+uint32_t g_rate = 0;
+int g_rateSlot = -1;
+
+// ---- per-update model --------------------------------------------------------
+struct Model {
+  const HidSlot* s;
+  int nShown;                       // slots with something to show
+  int nth;                          // position of the active slot among them
+  int rowField[MAX_ROWS];           // field index per row, -1 none
+  int rows;
+  bool keyMode;
+  char keyLines[MAX_ROWS][COLS + 1];
+  uint32_t buttons;
+  uint8_t nButtons;
+  int hatDir[2];
+  int nHats;
+  bool rawMode;                     // no known fields: show raw bytes
+};
+Model m;
+
+bool slotUsable(const HidSlot& s) { return s.active && s.parse == HP_OK && s.desc.nFields > 0; }
+
+int pickSlot(uint32_t now) {
+  int usable[USB_MAX_HID], n = 0;
+  for (int i = 0; i < USB_MAX_HID; i++)
+    if (slotUsable(g_usb.slots[i])) usable[n++] = i;
+  m.nShown = n;
+  if (n == 0) {
+    for (int i = 0; i < USB_MAX_HID; i++)
+      if (g_usb.slots[i].active) return i;  // raw mode on the first HID interface
+    return -1;
+  }
+  // Rotate between usable interfaces every few seconds.
+  int cur = -1;
+  for (int k = 0; k < n; k++)
+    if (usable[k] == g_slot) cur = k;
+  if (cur < 0) { cur = 0; g_slotSince = now; }
+  else if (n > 1 && now - g_slotSince >= SLOT_ROTATE_MS) { cur = (cur + 1) % n; g_slotSince = now; }
+  m.nth = cur;
+  return usable[cur];
+}
+
+void buildModel(uint32_t now) {
+  const int slot = pickSlot(now);
+  if (slot != g_slot) { g_slot = slot; g_needClear = true; }
+  m.s = slot >= 0 ? &g_usb.slots[slot] : nullptr;
+  m.rows = 0;
+  m.keyMode = false;
+  m.buttons = 0;
+  m.nButtons = 0;
+  m.nHats = 0;
+  m.rawMode = (m.s == nullptr) || !slotUsable(*m.s);
+  for (int i = 0; i < MAX_ROWS; i++) { m.rowField[i] = -1; m.keyLines[i][0] = 0; }
+  if (m.rawMode) return;
+  const HidDesc& d = m.s->desc;
+  const HidLive& live = m.s->live;
+  for (int i = 0; i < d.nFields; i++) {
+    const HidField& f = d.fields[i];
+    if (f.kind == HK_AXIS && m.rows < MAX_ROWS) m.rowField[m.rows++] = i;
+  }
+  for (int i = 0; i < d.nFields; i++) {
+    const HidField& f = d.fields[i];
+    if (f.kind == HK_REL && m.rows < MAX_ROWS) m.rowField[m.rows++] = i;
+    if (f.kind == HK_HAT && m.nHats < 2) m.hatDir[m.nHats++] = hidHatDir(f, live.val[i]);
+    if (f.kind == HK_BUTTON && f.idx < HID_MAX_BUTTONS_SHOWN && live.val[i] != 0) m.buttons |= 1UL << f.idx;
+  }
+  m.nButtons = d.nButtons > HID_MAX_BUTTONS_SHOWN ? HID_MAX_BUTTONS_SHOWN : d.nButtons;
+  if (m.rows == 0 && d.nKeys > 0) {
+    m.keyMode = true;
+    uint16_t keys[16];
+    const int n = hidPressedKeys(d, live, keys, 16);
+    int line = 0, col = 0;
+    for (int k = 0; k < n && line < MAX_ROWS; k++) {
+      char nb[8];
+      const char* name = hidKeyName(keys[k], nb);
+      const int len = (int)strlen(name);
+      if (col > 0 && col + 1 + len > COLS) { line++; col = 0; if (line >= MAX_ROWS) break; }
+      if (col > 0) m.keyLines[line][col++] = ' ';
+      for (int j = 0; j < len && col < COLS; j++) m.keyLines[line][col++] = name[j];
+      m.keyLines[line][col] = 0;
+    }
+  }
+}
+
+// ---- drawing helpers -------------------------------------------------------
+void drawText(int x, int y, uint16_t fg, const char* s, char* cache) {
+  if (strcmp(s, cache) == 0) return;
+  // Pad to the cached width so shorter text overwrites the old one.
+  char buf[COLS + 1];
+  int n = (int)strlen(s);
+  int w = n > (int)strlen(cache) ? n : (int)strlen(cache);
+  if (w > COLS) w = COLS;
+  int i = 0;
+  for (; i < n && i < w; i++) buf[i] = s[i];
+  for (; i < w; i++) buf[i] = ' ';
+  buf[w] = 0;
+  lcdText(x, y, fg, cBlack(), buf);
+  strncpy(cache, s, COLS);
+  cache[COLS] = 0;
+}
+
+void drawHeader() {
+  char buf[40];
+  const char* p = g_usb.prod[0] ? g_usb.prod : "";
+  snprintf(buf, sizeof buf, "%04X:%04X %s", (unsigned)g_usb.vid, (unsigned)g_usb.pid, p);
+  drawText(0, Y_HEADER, cCyan(), buf, c.header);
+}
+
+void drawSummary() {
+  char buf[40];
+  if (m.rawMode) {
+    snprintf(buf, sizeof buf, "HID OK, no known inputs");
+  } else {
+    const HidDesc& d = m.s->desc;
+    snprintf(buf, sizeof buf, "HID OK i%d/%d %uax %ub %4lu/s", m.nth + 1, m.nShown, (unsigned)d.nAxes,
+             (unsigned)d.nButtons, (unsigned long)g_rate);
+  }
+  drawText(0, Y_SUMMARY, cGreen(), buf, c.summary);
+}
+
+void drawRow(int r) {
+  const int y = Y_ROWS + r * ROW_H;
+  if (m.rawMode) {
+    if (r == 0) drawText(0, y, cYellow(), "Raw report bytes:", c.rowTxt[0]);
+    else if (r == 1 && m.s) {
+      char buf[40] = "";
+      int o = 0;
+      for (int i = 0; i < m.s->rawLen && o < COLS - 2; i++) o += snprintf(buf + o, sizeof buf - o, "%02X ", m.s->raw[i]);
+      drawText(0, y, cWhite(), buf, c.rowTxt[1]);
+    } else if (r >= 2) c.rowTxt[r][0] = 0;
+    return;
+  }
+  if (m.keyMode) {
+    if (r == 0 && m.keyLines[0][0] == 0) drawText(0, y, cGrey(), "keys: (none pressed)", c.rowTxt[0]);
+    else drawText(0, y, cWhite(), m.keyLines[r], c.rowTxt[r]);
+    return;
+  }
+  if (r >= m.rows) { drawText(0, y, cWhite(), "", c.rowTxt[r]); return; }
+  const HidDesc& d = m.s->desc;
+  const HidField& f = d.fields[m.rowField[r]];
+  const int fi = m.rowField[r];
+  char lb[6];
+  const char* label = hidAxisLabel(f.usagePage, f.usage, lb);
+  if (f.kind == HK_REL) {
+    // Relative axis: running sum and last delta, no bar.
+    char buf[40];
+    snprintf(buf, sizeof buf, "%-3s sum%7ld d%5ld", label, (long)m.s->live.relSum[fi],
+             (long)m.s->live.relLast[fi]);
+    drawText(0, y, cWhite(), buf, c.rowTxt[r]);
+    return;
+  }
+  const int32_t v = m.s->live.val[fi];
+  const int pct = hidPercent(v, f.logMin, f.logMax);
+  int fill;  // encoded: bar state, so an unchanged bar is not redrawn
+  const bool centred = f.logMin < 0;
+  if (centred) fill = pct;                         // -100..100
+  else fill = (pct + 100) / 2;                     // 0..100
+  char txt[16];
+  snprintf(txt, sizeof txt, "%6ld%4d%%", (long)v, pct);
+  const bool first = c.rowFill[r] == -1000;
+  if (first) {
+    lcdText(0, y, cWhite(), cBlack(), label);
+    c.rowTxt[r][0] = 0;
+  }
+  if (first || c.rowFill[r] != fill) {
+    const int inner = BAR_W - 2;
+    lcdFillRect(BAR_X, y, BAR_W, BAR_H, cDark());
+    if (centred) {
+      const int half = inner / 2;
+      const int len = (pct < 0 ? -pct : pct) * half / 100;
+      if (pct >= 0) lcdFillRect(BAR_X + 1 + half, y + 1, len, BAR_H - 2, cGreen());
+      else lcdFillRect(BAR_X + 1 + half - len, y + 1, len, BAR_H - 2, cGreen());
+      lcdFillRect(BAR_X + BAR_W / 2, y, 1, BAR_H, cGrey());
+    } else {
+      lcdFillRect(BAR_X + 1, y + 1, fill * inner / 100, BAR_H - 2, cGreen());
+    }
+    c.rowFill[r] = fill;
+  }
+  drawText(TXT_X, y, cWhite(), txt, c.rowTxt[r]);
+}
+
+void drawHat() {
+  char buf[40] = "";
+  if (!m.rawMode) {
+    int o = 0;
+    for (int i = 0; i < m.nHats; i++) o += snprintf(buf + o, sizeof buf - o, "Hat%d %-2s ", i + 1, hidHatName(m.hatDir[i]));
+    const HidDesc& d = m.s->desc;
+    if (d.axesTruncated) o += snprintf(buf + o, sizeof buf - o, "AX>8 ");
+    if (d.buttonsTruncated) o += snprintf(buf + o, sizeof buf - o, "BTN>32 ");
+    if (d.fieldsTruncated) o += snprintf(buf + o, sizeof buf - o, "FLD>64 ");
+    if (d.reportsTruncated) o += snprintf(buf + o, sizeof buf - o, "RPT>8 ");
+  }
+  drawText(0, Y_HAT, cYellow(), buf, c.hat);
+}
+
+char glyph(int n) { return n < 9 ? (char)('1' + n) : (char)('A' + (n - 9)); }
+
+void drawGrid() {
+  const int n = m.rawMode ? 0 : m.nButtons;
+  if (c.buttonsValid && c.buttons == m.buttons && c.buttonsShown == n) return;
+  for (int i = 0; i < 32; i++) {
+    const bool was = c.buttonsValid && (c.buttons >> i & 1) && i < c.buttonsShown;
+    const bool now = i < n && (m.buttons >> i & 1);
+    const bool wasShown = c.buttonsValid && i < c.buttonsShown;
+    const bool nowShown = i < n;
+    if (c.buttonsValid && was == now && wasShown == nowShown) continue;
+    const int x = (i % 16) * 10, y = Y_GRID + (i / 16) * 10;
+    if (!nowShown) {
+      lcdFillRect(x, y, BOX, BOX, cBlack());
+    } else if (now) {
+      lcdFillRect(x, y, BOX, BOX, cGreen());
+      char g[2] = {glyph(i), 0};
+      lcdText(x + 2, y + 1, cBlack(), cGreen(), g);
+    } else {
+      lcdFillRect(x, y, BOX, BOX, cBlack());
+      lcdRect(x, y, BOX, BOX, cDark());
+      char g[2] = {glyph(i), 0};
+      lcdText(x + 2, y + 1, cGrey(), cBlack(), g);
+    }
+  }
+  c.buttons = m.buttons;
+  c.buttonsShown = (uint8_t)n;
+  c.buttonsValid = true;
+}
+
+void drawList() {
+  char buf[40] = "";
+  if (!m.rawMode && m.nButtons > 0) {
+    int o = snprintf(buf, sizeof buf, "Btn:");
+    int count = 0;
+    for (int i = 0; i < 32 && o < COLS - 2; i++)
+      if (m.buttons >> i & 1) { o += snprintf(buf + o, sizeof buf - o, " %d", i + 1); count++; }
+    if (count == 0) snprintf(buf, sizeof buf, "Btn: none (%u)", (unsigned)m.nButtons);
+  }
+  drawText(0, Y_LIST, cWhite(), buf, c.list);
+}
+
+void resetCache() {
+  memset(&c, 0, sizeof c);
+  for (int i = 0; i < MAX_ROWS; i++) c.rowFill[i] = -1000;
+}
+
+void updateRate(uint32_t now) {
+  if (g_rateSlot != g_slot) { g_rateSlot = g_slot; g_rateMs = now; g_rateLast = m.s ? m.s->live.reports : 0; g_rate = 0; }
+  if (now - g_rateMs >= 1000 && m.s) {
+    g_rate = (uint32_t)((uint64_t)(m.s->live.reports - g_rateLast) * 1000 / (now - g_rateMs));
+    g_rateLast = m.s->live.reports;
+    g_rateMs = now;
+  }
+}
+
+}  // namespace
+
+void hidViewReset() {
+  g_needClear = true;
+  g_slot = -2;  // force a slot change on the next update
+}
+
+void hidViewUpdate() {
+  const uint32_t now = millis();
+  buildModel(now);
+  updateRate(now);
+  if (g_needClear) {
+    lcdFill(cBlack());
+    resetCache();
+    g_needClear = false;
+    g_cursor = 0;
+  }
+  const uint32_t t0 = micros();
+  for (int k = 0; k < W_COUNT; k++) {
+    const int w = (g_cursor + k) % W_COUNT;
+    if (w == W_HEADER) drawHeader();
+    else if (w == W_SUMMARY) drawSummary();
+    else if (w >= W_ROW0 && w < W_HAT) drawRow(w - W_ROW0);
+    else if (w == W_HAT) drawHat();
+    else if (w == W_GRID) drawGrid();
+    else if (w == W_LIST) drawList();
+    if (micros() - t0 > BUDGET_US) { g_cursor = (w + 1) % W_COUNT; return; }
+  }
+  g_cursor = 0;
+}

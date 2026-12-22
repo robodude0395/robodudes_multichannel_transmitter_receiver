@@ -74,3 +74,6 @@ Message 4 (answers to the report's numbered questions):
 > 6.The charge port can be the powerboost's own port.
 > 7.Imeant small smd components
 > 8.We switched to a TCA IO expander because we stablished thats the one that works for the constraints of this project having so many inputs and outputs. If there's no issue keeping it then lets not rewrite for I2C
+## Round 6 answers (verbatim, 2026-12-22)
+Message 1 (OQ-47, USB host spike pulled forward):
+> Pull the usb hid test forward. I am at a stage where I need to decide whether to scrap it or not since once I have everything wired I'll need to design and print the transmitter's bottom shell that'll accomodate all it's components.
