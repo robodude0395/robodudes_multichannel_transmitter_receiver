@@ -488,7 +488,9 @@ bool hcd_edpt_open(uint8_t rhport, uint8_t dev_addr, const tusb_desc_endpoint_t*
   hcchar_bm->ep_dir          = tu_edpt_dir(desc_ep->bEndpointAddress);
   hcchar_bm->low_speed_dev   = (bus_info.speed == TUSB_SPEED_LOW) ? 1 : 0;
   hcchar_bm->ep_type         = desc_ep->bmAttributes.xfer; // ep_type matches TUSB_XFER_*
-  hcchar_bm->err_multi_count = 0;
+  // LOCAL PATCH (usb_input_test): EC/MC must be 1 for the periodic channel (0 is reserved: no interrupt
+  // transaction is ever issued). Same fix as upstream master. ST HAL also sets MC_0 (USB_HC_Init).
+  hcchar_bm->err_multi_count = 1;
   hcchar_bm->dev_addr        = dev_addr;
   hcchar_bm->odd_frame       = 0;
   hcchar_bm->disable         = 0;
@@ -1192,6 +1194,12 @@ static bool handle_channel_out_dma(dwc2_regs_t* dwc2, uint8_t ch_id, uint32_t hc
 }
 #endif
 
+// LOCAL PATCH (usb_input_test): read by the bring-up glue only. Sticky OR of HCINT bits seen on non-control
+// channels, result code of the last non-control transfer, and the number of such transfers completed.
+volatile uint32_t hcd_dbg_hcint = 0;
+volatile uint8_t hcd_dbg_xres = 0xFF;
+volatile uint32_t hcd_dbg_xfers = 0;
+
 static void handle_channel_irq(uint8_t rhport, bool in_isr) {
   dwc2_regs_t* dwc2 = DWC2_REG(rhport);
   const bool is_dma = dma_host_enabled(dwc2);
@@ -1206,6 +1214,7 @@ static void handle_channel_irq(uint8_t rhport, bool in_isr) {
 
       const uint32_t hcint = channel->hcint;
       channel->hcint = hcint; // clear interrupt
+      if (hcchar.ep_num != 0) hcd_dbg_hcint |= hcint; // LOCAL PATCH: sticky flags for the bring-up diagnostics
 
       bool is_done = false;
       if (is_dma) {
@@ -1231,6 +1240,10 @@ static void handle_channel_irq(uint8_t rhport, bool in_isr) {
       }
 
       if (is_done) {
+        if (hcchar.ep_num != 0) {
+          hcd_dbg_xres = (uint8_t) xfer->result; // LOCAL PATCH: result of the last non-control transfer
+          hcd_dbg_xfers++;
+        }
         const uint8_t ep_addr = tu_edpt_addr(hcchar.ep_num, hcchar.ep_dir);
         hcd_event_xfer_complete(hcchar.dev_addr, ep_addr, xfer->xferred_bytes, (xfer_result_t)xfer->result, in_isr);
         channel_dealloc(dwc2, ch_id);
@@ -1277,6 +1290,9 @@ static void port0_enable(dwc2_regs_t* dwc2, tusb_speed_t speed) {
   if (gusbcfg.phy_sel) {
     phy_clock = 48; // dedicated FS is 48Mhz
     if (speed == TUSB_SPEED_LOW) {
+      // LOCAL PATCH (usb_input_test): LS runs the PHY clock at 6 MHz, so HFIR must count 6 MHz cycles (5999),
+      // not 48 MHz cycles (47999 would give an 8 ms frame). Same fix as upstream master; ST HAL uses 6000.
+      phy_clock = 6;
       hcfg |= HCFG_FSLS_PHYCLK_SEL_6MHZ;
     } else {
       hcfg |= HCFG_FSLS_PHYCLK_SEL_48MHZ;

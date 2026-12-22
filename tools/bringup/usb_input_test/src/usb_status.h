@@ -41,6 +41,25 @@ struct HidSlot {
   uint32_t rxCount;  // report callbacks since mount (includes empty and undecodable ones)
   uint32_t armFails; // failed receive arm calls since mount
   uint32_t decFails; // reports the decoder rejected (unknown report ID)
+  // Endpoint and protocol facts from the configuration descriptor (0 when unknown).
+  uint8_t itfNum;
+  uint8_t itfSub;       // bInterfaceSubClass (1 = boot)
+  uint8_t epIn;         // interrupt IN endpoint address
+  uint16_t epMps;
+  uint8_t epInterval;   // bInterval in ms (low and full speed)
+  // Receive arming.
+  uint8_t recvRv;       // last tuh_hid_receive_report() return: 0 false, 1 true, 2 never called
+  uint32_t armTries;    // tuh_hid_receive_report() calls since mount
+  // SET_IDLE(0) sent by the test from the main loop (the TinyUSB driver already sends one before mount).
+  uint8_t siState;      // 0 to do, 1 pending, 2 OK, 3 failed or stalled
+  uint8_t siTries;
+  // Interrupt versus polled GET_REPORT.
+  bool intEver;         // an interrupt IN report arrived (latches INT mode)
+  bool pollMode;        // fallback active: GET_REPORT over the control pipe
+  uint32_t armMs;       // time of the first arm
+  uint32_t nextPollMs;
+  uint32_t pollOk, pollFail;
+  uint8_t pollIdx;      // which report ID is requested next
   HidDesc desc;
   HidLive live;
 };

@@ -2,4 +2,4 @@ TinyUSB 0.19.0
 https://github.com/hathach/tinyusb tag 0.19.0
 commit 331c263400dd5ccf77264cab1fa6bbd9f374b44e
 License: MIT (see LICENSE)
-Subset: host stack, HID host class, Synopsys DWC2 host port, STM32 glue, osal_none. Unmodified.
+Subset: host stack, HID host class, Synopsys DWC2 host port, STM32 glue, osal_none. Local patches in src/portable/synopsys/dwc2/hcd_dwc2.c (search LOCAL PATCH): MC=1 on channels, LS HFIR 5999, bring-up debug globals.

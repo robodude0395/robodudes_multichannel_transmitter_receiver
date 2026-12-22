@@ -10,8 +10,24 @@
 #pragma GCC diagnostic pop
 
 UsbStatus g_usb;
-
+// Debug globals added by the local patch in lib/tinyusb hcd_dwc2.c.
+extern "C" {
+extern volatile uint32_t hcd_dbg_hcint;
+extern volatile uint8_t hcd_dbg_xres;
+extern volatile uint32_t hcd_dbg_xfers;
+}
 namespace {
+const uint32_t POLL_AFTER_MS = 300;    // no interrupt report this long after arming: start polling
+const uint32_t POLL_PERIOD_MS = 15;    // GET_REPORT spacing per interface
+const uint32_t CTRL_TIMEOUT_MS = 500;  // give up waiting for one of our own control requests
+const uint16_t POLL_BUF = 64;
+uint8_t g_ctlBuf[POLL_BUF] __attribute__((aligned(4)));  // GET_REPORT data
+// One control request of ours at a time: 0 none, 1 SET_IDLE, 2 GET_REPORT.
+uint8_t g_ctlKind = 0;
+uint8_t g_ctlIdx = 0;
+uint32_t g_ctlStartMs = 0;
+uint32_t g_siNextMs = 0;
+uint32_t g_rearmMs = 0;
 
 volatile bool g_attachEvent = false;
 volatile bool g_removeEvent = false;
@@ -36,8 +52,10 @@ void resetDevice() {
   g_strState = 0;
   g_strTries = 0;
   g_strNextMs = 0;
+  g_ctlKind = 0;
+  hcd_dbg_hcint = 0;
+  hcd_dbg_xres = 0xFF;
 }
-
 void utf16ToAscii(const uint16_t* buf, char* out) {
   const int bytes = buf[0] & 0xFF;
   int n = (bytes - 2) / 2;
@@ -103,11 +121,128 @@ void noVbusSensing() {
 // Request the next report on a slot's interrupt IN endpoint and record the result.
 void armReceive(HidSlot& s) {
   const uint8_t idx = (uint8_t)(&s - g_usb.slots);
+  s.armTries++;
   if (tuh_hid_receive_report(s.daddr, idx)) {
     s.armState = 1;
+    s.recvRv = 1;
   } else {
     s.armState = 2;
+    s.recvRv = 0;
     s.armFails++;
+  }
+}
+// One report (interrupt IN or polled GET_REPORT) into the shared decode path.
+void deliverReport(HidSlot& s, const uint8_t* report, uint16_t len, bool viaPoll) {
+  s.rxCount++;
+  s.lastLen = len;
+  s.rawLen = len > sizeof s.raw ? (uint8_t)sizeof s.raw : (uint8_t)len;
+  memset(s.raw, 0, sizeof s.raw);
+  memcpy(s.raw, report, s.rawLen);
+  if (!viaPoll && len > 0) {
+    s.intEver = true;  // the interrupt path works: latch INT mode, stop polling
+    s.pollMode = false;
+  }
+  if (s.parse == HP_OK) {
+    if (!hidDecode(s.desc, s.live, report, len)) s.decFails++;
+  } else {
+    s.live.reports++;
+  }
+}
+// Control request completions. Run inside tuh_task.
+void ctlDone(tuh_xfer_t* x) {
+  const uint8_t kind = g_ctlKind;
+  g_ctlKind = 0;
+  const uint8_t idx = g_ctlIdx;
+  if (idx >= USB_MAX_HID) return;
+  HidSlot& s = g_usb.slots[idx];
+  if (!s.active || s.daddr != x->daddr) return;
+  const bool ok = x->result == XFER_RESULT_SUCCESS;
+  if (kind == 1) {
+    s.siState = ok ? 2 : 3;  // a stall is a valid answer to SET_IDLE; only the mark changes
+  } else if (kind == 2) {
+    if (ok && x->actual_len > 0) {
+      s.pollOk++;
+      deliverReport(s, g_ctlBuf, (uint16_t)x->actual_len, true);
+    } else {
+      s.pollFail++;
+    }
+  }
+}
+bool ctlStart(HidSlot& s, uint8_t kind, uint8_t reportId, uint16_t len) {
+  const uint8_t idx = (uint8_t)(&s - g_usb.slots);
+  tusb_control_request_t req;
+  memset(&req, 0, sizeof req);
+  req.wIndex = tu_htole16(s.itfNum);
+  req.bmRequestType_bit.recipient = TUSB_REQ_RCPT_INTERFACE;
+  req.bmRequestType_bit.type = TUSB_REQ_TYPE_CLASS;
+  if (kind == 1) {  // SET_IDLE(0, all reports)
+    req.bmRequestType_bit.direction = TUSB_DIR_OUT;
+    req.bRequest = HID_REQ_CONTROL_SET_IDLE;
+    req.wValue = 0;
+    req.wLength = 0;
+  } else {  // GET_REPORT, Input report
+    req.bmRequestType_bit.direction = TUSB_DIR_IN;
+    req.bRequest = HID_REQ_CONTROL_GET_REPORT;
+    req.wValue = tu_htole16((uint16_t)((HID_REPORT_TYPE_INPUT << 8) | reportId));
+    req.wLength = tu_htole16(len);
+    memset(g_ctlBuf, 0, sizeof g_ctlBuf);
+  }
+  tuh_xfer_t x;
+  memset(&x, 0, sizeof x);
+  x.daddr = s.daddr;
+  x.ep_addr = 0;
+  x.setup = &req;
+  x.buffer = kind == 2 ? g_ctlBuf : NULL;
+  x.complete_cb = ctlDone;
+  g_ctlKind = kind;
+  g_ctlIdx = idx;
+  g_ctlStartMs = millis();
+  if (!tuh_control_xfer(&x)) {
+    g_ctlKind = 0;
+    return false;
+  }
+  return true;
+}
+// Report ID and byte length to ask for with GET_REPORT, cycling through the descriptor's reports.
+void pollTarget(HidSlot& s, uint8_t& id, uint16_t& len) {
+  id = 0;
+  len = 8;
+  if (s.parse == HP_OK && s.desc.nReports > 0) {
+    if (s.pollIdx >= s.desc.nReports) s.pollIdx = 0;
+    const HidReport& r = s.desc.reports[s.pollIdx++];
+    id = s.desc.usesIds ? r.id : 0;
+    len = (uint16_t)((r.bits + 7) / 8 + (s.desc.usesIds ? 1 : 0));
+  }
+  if (len < 1) len = 1;
+  if (len > POLL_BUF) len = POLL_BUF;
+}
+// Main-loop housekeeping for mounted HID interfaces: re-arm, SET_IDLE record, INT to POLL fallback.
+void hidService(uint32_t now) {
+  if (g_ctlKind != 0 && now - g_ctlStartMs > CTRL_TIMEOUT_MS) g_ctlKind = 0;  // lost completion
+  const bool rearmDue = now - g_rearmMs >= 5;
+  if (rearmDue) g_rearmMs = now;
+  for (int i = 0; i < USB_MAX_HID; i++) {
+    HidSlot& s = g_usb.slots[i];
+    if (!s.active) continue;
+    // Endpoint idle although it should be waiting: arm again (a failed arm must not end the test).
+    if (rearmDue && (s.armState == 2 || tuh_hid_receive_ready(s.daddr, (uint8_t)i))) armReceive(s);
+    // SET_IDLE(0): result only recorded. Retry a few times while the control pipe is busy.
+    if (s.siState == 0 && g_ctlKind == 0 && (int32_t)(now - g_siNextMs) >= 0) {
+      g_siNextMs = now + 10;
+      if (ctlStart(s, 1, 0, 0)) s.siState = 1;
+      else if (++s.siTries >= 20) s.siState = 3;
+    }
+    if (!s.intEver && !s.pollMode && now - s.armMs > POLL_AFTER_MS && s.siState >= 2) {
+      s.pollMode = true;
+      s.nextPollMs = now;
+    }
+    if (s.pollMode && g_ctlKind == 0 && (int32_t)(now - s.nextPollMs) >= 0) {
+      uint8_t id;
+      uint16_t len;
+      pollTarget(s, id, len);
+      s.nextPollMs = now + POLL_PERIOD_MS;
+      if (!ctlStart(s, 2, id, len)) s.nextPollMs = now + 2;  // control pipe busy: try again soon
+    }
   }
 }
 }  // namespace
@@ -179,6 +314,23 @@ void tuh_hid_mount_cb(uint8_t daddr, uint8_t idx, uint8_t const* desc, uint16_t 
     s.parse = hidParse(desc, len, s.desc);
   }
   hidLiveClear(s.live);
+  // Facts from the configuration descriptor (read before mount).
+  tuh_itf_info_t info;
+  if (tuh_hid_itf_get_info(daddr, idx, &info)) {
+    s.itfNum = info.desc.bInterfaceNumber;
+    s.itfSub = info.desc.bInterfaceSubClass;
+    for (int k = 0; k < g_usb.cls.n; k++) {
+      if (g_usb.cls.ifs[k].number == s.itfNum) {
+        s.epIn = g_usb.cls.ifs[k].epIn;
+        s.epMps = g_usb.cls.ifs[k].epMps;
+        s.epInterval = g_usb.cls.ifs[k].epInterval;
+      }
+    }
+  }
+  s.recvRv = 2;
+  s.armMs = millis();
+  hcd_dbg_hcint = 0;
+  hcd_dbg_xres = 0xFF;
   armReceive(s);
   // tuh_mount_cb may have run before this callback: recompute the verdict so the order of the
   // two callbacks does not matter.
@@ -193,16 +345,7 @@ void tuh_hid_umount_cb(uint8_t daddr, uint8_t idx) {
 void tuh_hid_report_received_cb(uint8_t daddr, uint8_t idx, uint8_t const* report, uint16_t len) {
   if (idx < USB_MAX_HID && g_usb.slots[idx].active && g_usb.slots[idx].daddr == daddr) {
     HidSlot& s = g_usb.slots[idx];
-    s.rxCount++;
-    s.lastLen = len;
-    s.rawLen = len > sizeof s.raw ? (uint8_t)sizeof s.raw : (uint8_t)len;
-    memset(s.raw, 0, sizeof s.raw);
-    memcpy(s.raw, report, s.rawLen);
-    if (s.parse == HP_OK) {
-      if (!hidDecode(s.desc, s.live, report, len)) s.decFails++;
-    } else {
-      s.live.reports++;
-    }
+    deliverReport(s, report, len, false);
     armReceive(s);  // TinyUSB 0.19 needs a new request after every report
   } else {
     tuh_hid_receive_report(daddr, idx);
@@ -223,6 +366,7 @@ void usbHostInit() {
 
 void usbHostPoll() {
   tuh_task();
+  hidService(millis());
 
   if (g_attachEvent) {
     g_attachEvent = false;
@@ -282,3 +426,5 @@ const char* usbSpeedText(uint8_t speed) {
   }
   return "?";
 }
+uint32_t usbDbgHcint() { return hcd_dbg_hcint; }
+uint8_t usbDbgXres() { return hcd_dbg_xres; }

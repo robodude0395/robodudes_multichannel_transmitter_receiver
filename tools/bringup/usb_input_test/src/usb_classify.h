@@ -8,6 +8,9 @@ static const int USB_MAX_IFACES = 8;
 struct UsbIface {
   uint8_t number;
   uint8_t cls, sub, proto;
+  uint8_t epIn;        // first interrupt IN endpoint address (with bit 7), 0 when none
+  uint16_t epMps;      // its wMaxPacketSize
+  uint8_t epInterval;  // its bInterval (ms for low and full speed)
 };
 
 struct UsbClassInfo {

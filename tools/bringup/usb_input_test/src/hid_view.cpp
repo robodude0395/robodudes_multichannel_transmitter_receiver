@@ -10,28 +10,33 @@
 namespace {
 
 // ---- layout (pixels) -------------------------------------------------------
-const int ROW_H = 9;
+const int ROW_H = 8;
 const int Y_HEADER = 0;
-const int Y_SUMMARY = 9;
-const int Y_ROWS = 18;          // up to 8 rows of 9 px: 18..89
+const int Y_SUMMARY = 8;
+const int Y_ROWS = 16;          // up to 8 rows of 8 px: 16..79
 const int MAX_ROWS = 8;
-const int Y_HAT = 92;
-const int Y_GRID = 101;         // two rows of 16 boxes, 10 px pitch: 101..120
-const int Y_LIST = 121;
-const int BOX = 9;
+const int Y_HAT = 80;
+const int Y_GRID = 88;          // two rows of 16 boxes, 10 px pitch (x), 9 px pitch (y): 88..104
+const int GRID_DY = 9;
+const int Y_DIAG1 = 105;        // static facts: speed, endpoint, SET_IDLE, mode
+const int Y_DIAG2 = 113;        // counters: arms, polls, xfer result, HCINT flags
+const int Y_LIST = 121;         // report counter and raw bytes
+const int BOX = 8;
 const int BAR_X = 20, BAR_W = 70, BAR_H = 7;
 const int TXT_X = 92;
 const int COLS = 26;
 const uint32_t SLOT_ROTATE_MS = 3000;
 const uint32_t BUDGET_US = 6000;  // LCD time per UI tick
 
-enum Widget { W_HEADER, W_SUMMARY, W_ROW0, W_HAT = W_ROW0 + MAX_ROWS, W_GRID, W_LIST, W_COUNT };
+enum Widget { W_HEADER, W_SUMMARY, W_ROW0, W_HAT = W_ROW0 + MAX_ROWS, W_GRID, W_DIAG1, W_DIAG2, W_LIST, W_COUNT };
 
 struct Cache {
   char header[COLS + 1];
   char summary[COLS + 1];
   char hat[COLS + 1];
   char list[COLS + 1];
+  char diag1[COLS + 1];
+  char diag2[COLS + 1];
   char rowTxt[MAX_ROWS][COLS + 1];
   int rowFill[MAX_ROWS];
   uint32_t buttons;
@@ -252,7 +257,7 @@ void drawGrid() {
     const bool wasShown = c.buttonsValid && i < c.buttonsShown;
     const bool nowShown = i < n;
     if (c.buttonsValid && was == now && wasShown == nowShown) continue;
-    const int x = (i % 16) * 10, y = Y_GRID + (i / 16) * 10;
+    const int x = (i % 16) * 10, y = Y_GRID + (i / 16) * GRID_DY;
     if (!nowShown) {
       lcdFillRect(x, y, BOX, BOX, cBlack());
     } else if (now) {
@@ -287,6 +292,55 @@ void drawList() {
     col = s.armState == 2 ? cRed() : cGrey();
   }
   drawText(0, Y_LIST, col, buf, c.list);
+}
+// Diagnostics line 1 (static facts), 26 columns:
+// "LS 81 M8 B10 0.0 SI+ POLL": port speed, interrupt IN endpoint address (hex), wMaxPacketSize,
+// bInterval (ms), interface subclass.protocol, SET_IDLE result (+ OK, ! failed or stalled, ? not done),
+// mode INT or POLL.
+void drawDiag1() {
+  char buf[COLS + 1] = "";
+  uint16_t col = cGrey();
+  if (m.s) {
+    const HidSlot& s = *m.s;
+    const char si = s.siState == 2 ? '+' : (s.siState == 3 ? '!' : '?');
+    char ep[4];
+    if (s.epIn) snprintf(ep, sizeof ep, "%02X", (unsigned)s.epIn);
+    else strcpy(ep, "--");
+    snprintf(buf, sizeof buf, "%s %s M%u B%u %u.%u SI%c %s", g_usb.speed == 1 ? "LS" : (g_usb.speed == 0 ? "FS" : "??"),
+             ep, (unsigned)s.epMps, (unsigned)s.epInterval, (unsigned)s.itfSub, (unsigned)s.itfProto, si,
+             (s.pollMode && !s.intEver) ? "POLL" : "INT");
+    col = (s.pollMode && !s.intEver) ? cYellow() : cGrey();
+  }
+  drawText(0, Y_DIAG1, col, buf, c.diag1);
+}
+unsigned sat999(uint32_t v) { return v > 999 ? 999u : (unsigned)v; }
+// Diagnostics line 2 (counters), 26 columns: "A12/0 r1 xS P4/0 XHNA"
+// A = tuh_hid_receive_report calls / failures, r = its last return value (1 true, 0 false, - never),
+// x = last non-control transfer result (S success, F failed, T stalled, O timeout, - none yet),
+// P = polled GET_REPORT ok / failed, then sticky host channel flags seen on the interrupt channel:
+// X transfer complete, H halted, S stall, N NAK, A ACK, Y NYET, T transaction error, B babble,
+// F frame overrun, D data toggle error.
+void drawDiag2() {
+  char buf[COLS + 1] = "";
+  uint16_t col = cGrey();
+  if (m.s) {
+    const HidSlot& s = *m.s;
+    const char rv = s.recvRv == 1 ? '1' : (s.recvRv == 0 ? '0' : '-');
+    const uint8_t xr = usbDbgXres();
+    const char xc = xr == 0 ? 'S' : xr == 1 ? 'F' : xr == 2 ? 'T' : xr == 3 ? 'O' : '-';
+    const uint32_t h = usbDbgHcint();
+    static const struct { uint8_t bit; char ch; } flags[] = {{0, 'X'}, {1, 'H'}, {3, 'S'}, {4, 'N'}, {5, 'A'},
+                                                             {6, 'Y'}, {7, 'T'}, {8, 'B'}, {9, 'F'}, {10, 'D'}};
+    char hc[12];
+    int n = 0;
+    for (unsigned k = 0; k < sizeof flags / sizeof flags[0]; k++)
+      if (h >> flags[k].bit & 1) hc[n++] = flags[k].ch;
+    hc[n] = 0;
+    snprintf(buf, sizeof buf, "A%u/%u r%c x%c P%u/%u %s", sat999(s.armTries), sat999(s.armFails), rv, xc,
+             sat999(s.pollOk), sat999(s.pollFail), hc);
+    col = (s.armFails > 0 || s.pollFail > 0 || xr == 1 || xr == 2) ? cRed() : cGrey();
+  }
+  drawText(0, Y_DIAG2, col, buf, c.diag2);
 }
 void resetCache() {
   memset(&c, 0, sizeof c);
@@ -327,6 +381,8 @@ void hidViewUpdate() {
     else if (w >= W_ROW0 && w < W_HAT) drawRow(w - W_ROW0);
     else if (w == W_HAT) drawHat();
     else if (w == W_GRID) drawGrid();
+    else if (w == W_DIAG1) drawDiag1();
+    else if (w == W_DIAG2) drawDiag2();
     else if (w == W_LIST) drawList();
     if (micros() - t0 > BUDGET_US) { g_cursor = (w + 1) % W_COUNT; return; }
   }
