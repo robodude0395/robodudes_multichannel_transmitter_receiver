@@ -4,7 +4,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 
 **Status key.** `decided` (your decision is in `Decision`). `open` (needs your decision). `superseded` means a later decision replaced it. `open, provisional` (no longer used) meant you left it blank, the design uses the recommended default so work can continue, and **it stays open until you confirm it** (label: *provisional default, user to confirm*). Mark an item decided by writing the decision in its `Decision` line.
 
-**Phase gates** (phases in [design-roadmap.md](design-roadmap.md)). Every question is now decided, so none blocks a phase; the lists record what each phase relies on. Phase 0 exit relies on OQ-02, 07 (cell), 21, 22, 24, 44 and 45. Phase 1 entry relies on OQ-03, 05, 08, 14, 16, 19, 23, 25, 29, 30, 31, 32, 33, 34 and 35. OQ-30 and OQ-31 fix the layout and packet mapping; OQ-19 is built in Phase 1 as the key-value store. **Freeze rule:** the packet format and `Settings` layout freeze at Phase 1 exit with later-gated fields at their defaults; a later change bumps the schema and protocol version with a migration. Phase 2 relies on OQ-11, 15, 26, 27; Phase 3 on OQ-12, 13, 18; Phase 4 on OQ-17; Phase 5c on OQ-09 (deferred there). There is no Phase 5 mixer (OQ-20).
+**Phase gates** (phases in [design-roadmap.md](design-roadmap.md)). Every question is decided (OQ-47, keep the USB-A host port J502, was decided as GO by the user on 2026-12-23 after the USB host bring-up; OQ-48 fixes the buzzer volume scale); the lists record what each phase relies on. Phase 0 exit relies on OQ-02, 07 (cell), 21, 22, 24, 44 and 45. Phase 1 entry relies on OQ-03, 05, 08, 14, 16, 19, 23, 25, 29, 30, 31, 32, 33, 34 and 35. OQ-30 and OQ-31 fix the layout and packet mapping; OQ-19 is built in Phase 1 as the key-value store. **Freeze rule:** the packet format and `Settings` layout freeze at Phase 1 exit with later-gated fields at their defaults; a later change bumps the schema and protocol version with a migration. Phase 2 relies on OQ-11, 15, 26, 27; Phase 3 on OQ-12, 13, 18; Phase 4 on OQ-17; Phase 5c on OQ-09 (deferred there). There is no Phase 5 mixer (OQ-20).
 
 **Verification.** Facts checked against datasheets, vendor documents or source are tagged [checked] in the design files; unchecked ones stay [verify].
 
@@ -55,8 +55,11 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 | OQ-41 | Back button: tap cancels, hold saves | none | superseded by OQ-16 |
 | OQ-42 | Display rotation and blind recovery | Phase 1 | decided |
 | OQ-43 | Run the real firmware in Renode or QEMU | none | decided: dropped |
-| OQ-44 | Power architecture v2 (PowerBoost, 5 V rail, MCP1702 radio LDO) | Phase 0 exit | decided |
+| OQ-44 | Power architecture v2 (PowerBoost, 5 V rail, MCP1702 radio LDO) | Phase 0 exit | decided, PowerBoost part superseded by OQ-46 |
 | OQ-45 | Parts policy: no small SMD, through-hole or module only, shared TX/RX parts | Phase 0 exit | decided (TCA9555 module OPEN) |
+| OQ-46 | Power modules: XL63000 and IP2312 (supersedes the PowerBoost part of OQ-44) | Phase 0 exit | decided |
+| OQ-47 | Keep or drop the USB-A host port (J502) before enclosure design | Phase 0 (spike), before the shell design | decided: GO, keep J502 (user-reported 2026-12-23) |
+| OQ-48 | Buzzer volume scale and default | Phase 1 (before the `Settings` freeze) | decided: user setting 0 to 100 %, default 50 %, 100 % = 50 % PWM duty |
 
 ---
 
@@ -95,7 +98,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 
 ## OQ-07 Battery: cell count, then cell make and capacity
 - **Cell count:** decided, 1S Li-ion/LiPo. The 2S power tree is removed.
-- **Capacity:** decided, a protected cell bank of about 2000 mAh. Runtime about 15.3 h typical at the budgeted 25 mA backlight and about 13 h at full backlight (earlier buck-boost design: about 21 h) [estimate: 2000 mAh x 0.9 / 117 mA at the cell]. Cell peak is about 1.5 A, so the protected cell must pass at least 2 A. Charging: the PowerBoost 1000C's own micro-B port (round 4, answer 6).
+- **Capacity:** decided, a protected cell bank of about 2000 mAh. Runtime about 15.3 h typical at the budgeted 25 mA backlight and about 13 h at full backlight (earlier buck-boost design: about 21 h) [estimate: 2000 mAh x 0.9 / 117 mA at the cell]. Cell peak is about 1.5 A, so the protected cell must pass at least 2 A. Charging: the USB-C port of the IP2312 charger module (round 5, OQ-46; it was the PowerBoost 1000C micro-B in round 4).
 - **Cell and protection board:** you supply your own; the design assumes a generic protected 1S cell (nothing to decide).
 - **Status:** decided
 - **Decision:** 1S bank of about 2000 mAh (about 15 h; you accepted the shorter runtime, round 4 answer 1); a generic protected cell rated at least 2 A, which you supply. A typical 18650 of 2600 to 3500 mAh [verify] gives more.
@@ -186,7 +189,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 ## OQ-24 Enclosure, antenna placement, power switch
 - **Earlier recommendation (replaced by the Decision):** antenna on top on an SMA bulkhead with a 2.4 GHz whip, away from battery and metal; hard power switch between cell and regulators; charge, program and weird ports reachable from outside; mechanical sketch in Phase 0.
 - **Status:** decided
-- **Decision:** You handle the enclosure and mechanical design; the module's own antenna is used; the hard power switch stays (now on the PowerBoost `EN` pin, EN to GND = off, so charging still works while off). The U.FL jumper J302 (SMD) is removed; the SMA bulkhead J301 stays until you decide.
+- **Decision:** You handle the enclosure and mechanical design; the module's own antenna is used; the hard power switch stays (round 5, OQ-46: a series switch in the cell + line between the cell and charger node and the XL63000 input, closed = on; charging still works while off because the charger stays on the cell; before round 5 it was the PowerBoost `EN` pin). The U.FL jumper J302 (SMD) is removed; the SMA bulkhead J301 stays until you decide.
 
 ## OQ-25 Safety behaviours
 - **Earlier recommendation (replaced by the Decision):** muted start; throttle-high judged on the final value above `L + 200` with `L = -ep_lo`; calibration validity rules; TX and RX dot semantics with `seq_echo` validation. Design-radio-link.md section 6.
@@ -201,7 +204,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 ## OQ-27 What receiver voltage measures
 - **Earlier recommendation (replaced by the Decision):** the receiver's own supply rail, 22k/4.7k on A0 against the internal 1.1 V reference [checked]; reported only if the divider is fitted; value in millivolts so a pack divider (68k/8.2k for 2S) also works.
 - **Status:** decided
-- **Decision:** The receiver monitors the battery pack that feeds it, 2S to 4S (16.8 V maximum), through a 5 V buck BEC to the Nano. The divider (100k/6.2k) is taken from the pack before the BEC and sized so 16.8 V stays under the 1.0 V minimum reference. Cell count is auto-detected at power-up (override available). The low-voltage warning is 3.3 V per cell. Detail: design-hardware.md section 6, appendix A4 and A10.
+- **Decision:** The receiver monitors the battery pack that feeds it, 2S to 4S (16.8 V maximum), through a 5 V buck BEC to the Nano. The divider (100k/5.1k) is taken from the pack before the BEC and sized so 16.8 V stays under the 1.0 V minimum reference. Cell count is auto-detected at power-up (override available). The low-voltage warning is 3.3 V per cell. Detail: design-hardware.md section 6, appendix A4 and A10.
 
 ## OQ-28 Gimbal hardware specification
 - **Status:** decided
@@ -283,6 +286,7 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 - **Decision:** Dropped (HANDOVER). The emulator is GUI and UX only, built from the shared UI and profile code, and does not run the control loop, radio, USB or ADC.
 
 ## OQ-44 Power architecture v2
+- **Superseded in part by OQ-46 (round 5):** the PowerBoost 1000C was replaced by an XL63000 module and an IP2312 charger module. The text below is history.
 - **Question:** The earlier chain (BQ24074 charger, TPS63000 buck-boost to 3.6 V, TLV75533 and TPS7A2033 LDOs, TPS63060 5 V boost) used many small SMD parts and was bloated. What replaces it?
 - **Options:** (a) keep the chain. (b) Adafruit PowerBoost 1000C (charge, load share, 5 V boost, charge port) plus the Black Pill regulator plus a TO-92 radio LDO. (c) A 5 V adapter board with an AMS1117 for the radio. (d) A TP4056 plus boost module pair.
 - **Findings:** proven nRF24 PA/LNA projects feed the radio from a dedicated linear 3.3 V regulator with a capacitor at the module. The PowerBoost has no charge-status pins and its LBO pin is not 3.3 V safe, so only USB present (from its `USB` pad) is read. The IP5306 class auto-shuts off at low load and the TP4056 pair has no load sharing, so both were rejected.
@@ -297,6 +301,29 @@ Companion to [design.md](design.md) (v5). Each item is a choice the notes left o
 
 ---
 
+## OQ-46 Power modules: XL63000 and IP2312 (supersedes the PowerBoost part of OQ-44)
+- **Question:** You ordered XL63000 modules (5 V set by solder bridges) and own IP2312 USB-C charger modules. Can they replace the all-in-one PowerBoost 1000C?
+- **Options:** (a) keep the PowerBoost 1000C. (b) XL63000-5V for the 5 V rail plus an IP2312 charger module, with a series power switch.
+- **Findings:** feasible. The TPS63000-family input range is 1.8 to 5.5 V [verify the XL63000 chip marking], so a 3.0 to 4.2 V cell works and the module runs in boost mode the whole time. The 1.6 A headline does not apply from a 1S cell: roughly 0.7 to 0.9 A at 5 V out with 3.0 to 3.3 V in [estimate, verify on the bench]. The design needs about 100 mA typical at 5 V and about 860 mA peak with a gamepad, so a gamepad may brown out at low battery [verify]. The IP2312 module is a single-cell CC/CV charger with no load sharing. It must be the 4.2 V version; the 4.35 V version overcharges a standard protected 18650 [verify]. Default charge current about 2 A is fine at 1C for the 2000 mAh cell; lower it if the cell is rated 0.5C. Not available any more: load sharing, EN, VS, LBO, the PowerBoost off-state draw of about 20 uA (the XL63000 is disconnected by the switch).
+- **Status:** decided
+- **Decision:** Option (b), user-chosen because you own the modules. Supersedes the PowerBoost part of OQ-44 and the switch wording of OQ-24. The protected cell + goes to the IP2312 BAT+ and to the switch SW101; the switch is in series between that node and the XL63000 VIN (no EN pin), so the cell charges with the switch off. XL63000 VOUT is the `+5V` rail. D101 (P6KE6.8A) moves to the charger VBUS_IN as an ESD clamp; the 68k/100k USB-present divider top is the charger VBUS_IN; battery sense reads the cell node `VBAT`. Changed behaviour: closed switch = on, charging while running is not supported (charge with the switch off), LBO and VS are gone. Firmware impact (docs only): USB present while on means "switch off to charge"; battery reading stays ignored while USB present; no LBO or charge-status input; the switch state is not readable. Schematic refs: U101 IP2312 module, U102 XL63000 module.
+---
+## OQ-47 Keep or drop the USB-A host port (J502) before enclosure design
+- **Question:** Does the USB-A host port (the "weird port", J502) stay in the transmitter, given that the bottom shell must be designed and printed once everything is wired?
+- **Options:** (a) keep J502 and plan its cut-out and clearance in the shell. (b) Drop J502 (and with it USB HID host, Phase 5a and 5b; the PA11/PA12 clamps D503 to D506, F501, D502 and C504 become unneeded). (c) Keep J502 in the schematic but defer the decision to Phase 5a (risk: a shell without the cut-out).
+- **Findings:** the USB host spike was pulled forward from Phase 5a as a go/no-go test: `tools/bringup/usb_input_test` (TinyUSB 0.19.0 host on the OTG FS core, generic HID parser, live gamepad-tester view on the TFT; run on hardware by the user, result GO on 2026-12-23). Netlist of `hardware/transmitter/transmitter.kicad_sch`: J502 pin 1 is `HOST_VBUS` = `+5V` through F501 (0.5 A hold PTC), with D502 (P6KE6.8A) and C504 (100 uF); D+ is PA12 and D- is PA11 with 1N4148 clamps; PA9 and PA10 are only on the program UART J201, so there is no VBUS sense, no ID pin and no VBUS enable. The test forces host mode with VBUS sensing off. Risks to settle on the bench: enumeration reliability with the 1N4148 clamps on D+/D-, 5 V rail brown-out with a pad on a 1S cell, back-feed if the Black Pill USB-C is plugged at the same time. The spike does not start Phase 5a; 5a entry stays Phase 3 exit. The shell is the user's work (OQ-24).
+- **Status:** decided (GO, user-reported 2026-12-23, not agent-verified)
+- **Decision:** **GO: option (a), keep J502.** The user ran `tools/bringup/usb_input_test` on the hardware and reported on 2026-12-23: "Usb is a go I like this feature and I'll be taking it forward." The tested devices are logged in the "Tested USB devices" table in `design-ui-profiles.md` section 3.6 (latest addition: an arcade controller with a digital joystick and 8 extra buttons, working). The J502 design stays as in the schematic (D503 to D506, F501, D502, C504 are kept), so the bottom shell can be designed with the J502 cut-out; the shell itself remains the user's work (OQ-24). Which of the five checklist items in `tools/bringup/usb_input_test/README.md` (10 of 10 enumerations, all inputs show, hot-unplug, no 5 V brown-out, connector fit) were checked one by one is [verify]; the user gave the overall result only. Phase 5a is **not** moved: its entry stays Phase 3 exit, and the spike result is recorded only. The 5 V brown-out check with the radio running is still [verify] (the radio was not running during the spike). User's words: round 6 (2026-12-22) and round 7 (2026-12-23) in `open-questions-answers.md`.
+---
+## OQ-48 Buzzer volume scale and default
+- **Question:** What is the buzzer volume scale, its default, and how does it map to the passive piezo drive?
+- **Options:** (a) volume is a user setting, 0 to 100 %, default 50 %, mapped to 0 to 50 % PWM duty (100 % volume = 50 % duty). (b) volume is the raw PWM duty, 0 to 100 %. (c) fixed volume, no setting.
+- **Findings:** `tools/bringup/buzzer_test` (passive piezo on PA8, TIM1_CH1, plays the melody with the volume stepping down every 4 notes and shows note, step and duty on the TFT). User-reported: 100 % volume is loud. On a piezo driven by a square wave, 50 % duty is the loudest and lower duty is quieter, so a raw 0 to 100 % duty scale (b) would be non-monotonic above 50 %: the top half of the scale would get quieter again. The `Settings` struct already holds `GlobalCfg.volume` (uint8, appendix A5), so no layout change is needed, only a definition of its unit and default.
+- **Status:** decided (user-reported 2026-12-23; the duty mapping is the bring-up finding, not measured with an instrument)
+- **Decision:** **Option (a).** Buzzer volume is a user setting, percent 0 to 100, **DEFAULT 50 %**, stored in `GlobalCfg.volume` (appendix A5) and edited on the SetDisplay screen (design-ui-profiles.md section 4.1; placement beyond what that table already lists is [verify]). The user-facing scale maps linearly onto 0 to 50 % PWM duty: `duty_percent = volume_percent / 2`, so 100 % volume is 50 % duty (the loudest point) and the default 50 % volume is 25 % duty. Firmware clamps the volume to 100 and the duty to 50 %, never above, and keeps a compare value of at least 1 count for any non-zero volume (volume 0 = silent). Critical alarms still ignore mute (OQ-23); whether they also ignore the volume setting is [verify]. Freeze note: `GlobalCfg.volume` must be defined as this percent (default 50) before the `Settings` layout freezes at Phase 1 exit. The field already exists, so no layout or schema change is made now. User's words: round 7 in `open-questions-answers.md` (2026-12-23).
+
+---
+
 ## Appendix: v5 change list
 
 Applied from HANDOVER and `input`: 1S battery (OQ-07), STM32F411 Black Pill (OQ-01), trainer/PPM dropped (OQ-06), GUI-only emulator and Renode/QEMU dropped (OQ-43), 3-axis gimbals with a top button (OQ-28), plus the earlier answers kept as decided (OQ-04, 10, 36 to 42).
@@ -306,3 +333,5 @@ Round 3 (your answers to the open questions, in `open-questions-answers.md`): ev
 Round 4 (power simplification, your answers in `open-questions-answers.md`): OQ-38 is superseded by OQ-44 and OQ-45 is new. The BQ24074, TPS63000, TPS63060, TLV75533, TPS7A2033, TPS2051C, USBLC6, MIC5219 and SS14 are replaced by the PowerBoost 1000C module, a PTC and always-on host VBUS, the MCP1702-3302E/TO TO-92 radio LDO, TVS and 1N4148 clamps, and a 1N5819; the transmitter and receiver share parts; the microSD socket becomes a module; the backlight transistor, buzzer flyback diode and U.FL jumper are removed; USB present replaces host over-current on PC15; the TCA9555 stays with its module OPEN. Runtime is about 15 h on 2000 mAh; the protected cell must pass 2 A.
 
 Earlier effects still in force: pin map for the 48-pin Black Pill (nRF24 on SPI1 PB3 to PB5, no spare GPIO); flash key-value store in F411 sectors 6 and 7; 2S power tree removed; trainer, PPM timer, `TrainerCfg` and SetTrainer removed; three Black Pill risks (no spare GPIO, USB-C sharing PA11/PA12 with the weird port, ADC feed noise). Older review logs are not carried forward; v4 files are in `docs/backup-v4/`.
+
+Round 5 (power modules): OQ-46 is new. The PowerBoost 1000C is replaced by an XL63000-5V module and an IP2312 USB-C charger module that you own, with a series power switch; charging while running is not supported.

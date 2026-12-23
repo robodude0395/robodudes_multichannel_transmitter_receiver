@@ -1,22 +1,23 @@
 # Shopping list (transmitter + receiver)
 
-- Generated: 2026-11-23
+- Generated: 2026-12-08
 - Source: both board schematics, one transmitter and one receiver
 - Regenerate: `python3 hardware/tools/make_bom.py shopping`
 - Board column: TX = transmitter only, RX = receiver only, both = used on both (per-board counts shown).
 - Parts marked DNP are left out. Buy spares on top of these quantities.
-- Total parts: 110
+- Total parts: 111
 
 ## Modules
 
 | Qty | Board | Value | Notes |
 |---|---|---|---|
 | 1 | TX only | Black Pill STM32F411 | WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge. |
+| 1 | TX only | IP2312 USB-C charger | IP2312 USB-C single-cell charger module, 4.2 V version only (4.35 V overcharges a standard 18650), 5 V in, charge current set by a resistor on the module (about 2 A), no load sharing |
 | 1 | RX only | nRF24L01+ | 2x4 socket; PA/LNA module is a fit option (longer, keep antenna clear) |
 | 1 | TX only | nRF24L01+ PA/LNA module | nRF24L01+ PA+LNA module on a plain 2x4 socket |
-| 1 | TX only | PowerBoost 1000C | Adafruit PowerBoost 1000C module #2465: charger, 5 V boost, load sharing. Pins by name [verify] header order |
 | 1 | TX only | ST7735 160x128 landscape | 1.8 in ST7735S SPI TFT module; LED is a logic input (high = on) |
 | 1 | TX only | TCA9555PWR | OPEN: TCA9555 module or adapter not verified (SMD chip, user to choose) |
+| 1 | TX only | XL63000-5V | XL63000 buck-boost module (TPS63000 based) set to 5 V by its solder bridges, 1.6 A headline, less from a 1S cell [verify] |
 
 ## ICs
 
@@ -33,7 +34,7 @@
 | 9 | TX only | 100R | Backlight series resistor |
 | 2 | TX only | 1k | Buzzer base resistor |
 | 2 | TX only | 4.7k | - |
-| 1 | RX only | 6.2k | Divider bottom, 1% |
+| 1 | RX only | 5.1k | Divider bottom, 1% |
 | 17 | TX only | 10k | Backlight pull-down; Chip-select pull-up |
 | 1 | TX only | 68k | USB present divider top, 1% |
 | 6 | both: TX 5, RX 1 | 100k | USB present divider bottom, 1%; Battery sense top; Battery sense bottom; Base pull-down; Divider top, 1% |
@@ -53,7 +54,7 @@
 | Qty | Board | Value | Notes |
 |---|---|---|---|
 | 1 | TX only | Ferrite | - |
-| 2 | both: TX 1, RX 1 | Ferrite 600R@100MHz | Axial ferrite bead, low DCR: filters PowerBoost ripple; Axial ferrite bead, filters BEC ripple for the radio LDO, same part as TX FB301 |
+| 2 | both: TX 1, RX 1 | Ferrite 600R@100MHz | Axial ferrite bead, low DCR: filters XL63000 ripple; Axial ferrite bead, filters BEC ripple for the radio LDO, same part as TX FB301 |
 
 ## Diodes and transistors
 
@@ -62,7 +63,7 @@
 | 4 | TX only | 1N4148 | Signal diode steering clamp, DO-35 |
 | 1 | RX only | 1N5819 | 1N5819 Schottky (DO-41, through hole): keeps USB 5 V from back-feeding the BEC. RX only, TX has no diode of this type |
 | 1 | TX only | 2N3904 | Buzzer driver NPN, TO-92 (pin 1 E, 2 B, 3 C), bench-check the lot |
-| 1 | TX only | P6KE6.8A | TVS on the PowerBoost USB pad, ESD clamp only (not over-voltage protection); same part as D502 |
+| 1 | TX only | P6KE6.8A | TVS on the charger module VBUS input, ESD clamp only (not over-voltage protection); same part as D502 |
 | 1 | TX only | P6KE6.8A | TVS on HOST_VBUS, same part as D101 |
 
 ## Connectors
@@ -86,7 +87,7 @@
 | Qty | Board | Value | Notes |
 |---|---|---|---|
 | 1 | RX only | Bind | Bind button, A3 to GND (internal pull-up) |
-| 1 | TX only | Power switch | Hard power switch: closed pulls PowerBoost EN to GND = power off |
+| 1 | TX only | Power switch | Hard power switch in series with the cell positive line: closed = on |
 
 ## Buzzer/audio
 

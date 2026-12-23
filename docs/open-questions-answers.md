@@ -77,3 +77,10 @@ Message 4 (answers to the report's numbered questions):
 ## Round 6 answers (verbatim, 2026-12-22)
 Message 1 (OQ-47, USB host spike pulled forward):
 > Pull the usb hid test forward. I am at a stage where I need to decide whether to scrap it or not since once I have everything wired I'll need to design and print the transmitter's bottom shell that'll accomodate all it's components.
+## Round 7 answers (verbatim, 2026-12-23)
+Message 1 (OQ-48, buzzer volume):
+> Ok, for reference. 100% volume is LOUD. When we jump onto making the main os, the default should be 50%. Buzzer volume can be set.
+Message 2 (OQ-47, USB host spike result, tested devices):
+> I've ran the usb test and logged some tested devices. I do not remember where I was keeping track but was being kept track of somewhere. To that I need to add that I've also tested an arcade controller with a digital joystic and 8 extra buttons. Usb is a go I like this feature and I'll be taking it forward.
+Message 3 (display rotation, radio, bring-up tests, program port):
+> 0 rot on screen is in the right orientation.Radio works fineand all the bringup tests have worked fine. The upload port can simply be an extension of the pins I am already using to upload the code.

@@ -3589,7 +3589,7 @@
 				)
 			)
 		)
-		(property "Value" "6.2k"
+		(property "Value" "5.1k"
 			(at 43.18 127 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3962,7 +3962,7 @@
 		)
 		(uuid "e5068c6b-38e7-426b-8859-7f0ac57f6347")
 	)
-	(text "16.8 V -> 0.981 V at A0 (1.1 V reference)"
+	(text "16.8 V -> 0.815 V at A0 (1.1 V reference)"
 		(exclude_from_sim no)
 		(at 22.86 142.24 0)
 		(effects
@@ -7697,7 +7697,7 @@
 		)
 		(uuid "8546acc6-22c2-4ae2-9ed4-8365b26d6328")
 	)
-	(text "- Pack 2S-4S, max 16.8 V; divider 100k/6.2k before the BEC, A0, 1.1 V reference"
+	(text "- Pack 2S-4S, max 16.8 V; divider 100k/5.1k before the BEC, A0, 1.1 V reference"
 		(exclude_from_sim no)
 		(at 296.52 182.88 0)
 		(effects

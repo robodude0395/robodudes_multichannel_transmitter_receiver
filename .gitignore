@@ -26,3 +26,36 @@ __pycache__/
 *.swp
 .DS_Store
 Thumbs.db
+# Python environments and secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# PlatformIO and firmware build output
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+cmake-build-*/
+*.elf
+*.map
+*.o
+*.a
+# Logs and temp files
+*.log
+*.tmp
+*~
+.cache/
+# KiCad extras
+*.kicad_pcb-bak
+fp-lib-table.bak
+*.kicad_sch.lck
+# Local tool config
+.kiro/settings/
+.claude/

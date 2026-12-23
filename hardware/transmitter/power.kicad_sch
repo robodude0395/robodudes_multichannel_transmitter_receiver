@@ -365,19 +365,19 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "transmitter_custom:PowerBoost_1000C_Module"
+		(symbol "transmitter_custom:IP2312_USBC_Charger_Module"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
 			(property "Reference" "U"
-				(at 0 10.16 0)
+				(at 0 7.62 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "PowerBoost_1000C_Module"
+			(property "Value" "IP2312_USBC_Charger_Module"
 				(at 0 -10.16 0)
 				(effects
 					(font
@@ -385,7 +385,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical"
+			(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
 				(at 0 0 0)
 				(effects
 					(font
@@ -403,7 +403,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "Adafruit PowerBoost 1000C module (#2465), 7-pin header. Pin numbers follow the order USB, BAT, VS, GND, 5V, EN, LBO [verify] header order of the board; pins are named. USB = tap of the micro-B 5 V pin, VS = 5 V with USB present else BAT, EN to GND = off, LBO is pulled up to BAT (not 3.3 V safe)."
+			(property "Description" "IP2312 USB-C single-cell Li-ion charger module, 4.2 V version only (the 4.35 V version overcharges a standard 18650). 5 V in, charge current set by a resistor on the module (about 2 A). No load sharing. Pin order VBUS_IN, BAT+, BAT-, GND [verify] against the purchased board; pins are named."
 				(at 0 0 0)
 				(effects
 					(font
@@ -412,7 +412,7 @@
 					(hide yes)
 				)
 			)
-			(property "ki_keywords" "powerboost adafruit 2465 module"
+			(property "ki_keywords" "ip2312 usb-c charger module li-ion"
 				(at 0 0 0)
 				(effects
 					(font
@@ -421,9 +421,9 @@
 					(hide yes)
 				)
 			)
-			(symbol "PowerBoost_1000C_Module_0_1"
+			(symbol "IP2312_USBC_Charger_Module_0_1"
 				(rectangle
-					(start -7.62 7.62)
+					(start -7.62 5.08)
 					(end 7.62 -5.08)
 					(stroke
 						(width 0.254)
@@ -434,11 +434,11 @@
 					)
 				)
 			)
-			(symbol "PowerBoost_1000C_Module_1_1"
+			(symbol "IP2312_USBC_Charger_Module_1_1"
 				(pin passive line
-					(at -10.16 5.08 0)
+					(at -10.16 2.54 0)
 					(length 2.54)
-					(name "USB"
+					(name "VBUS_IN"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -454,9 +454,9 @@
 					)
 				)
 				(pin passive line
-					(at -10.16 2.54 0)
+					(at 10.16 2.54 180)
 					(length 2.54)
-					(name "BAT"
+					(name "BAT+"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -472,9 +472,9 @@
 					)
 				)
 				(pin passive line
-					(at -10.16 0 0)
+					(at 10.16 0 180)
 					(length 2.54)
-					(name "VS"
+					(name "BAT-"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -482,60 +482,6 @@
 						)
 					)
 					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -10.16 -2.54 0)
-					(length 2.54)
-					(name "EN"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_out line
-					(at 10.16 5.08 180)
-					(length 2.54)
-					(name "5V"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name "LBO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -554,134 +500,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "power:+5V"
-			(power)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Value" "+5V"
-				(at 0 3.556 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+5V\""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "+5V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27)
-						(xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54)
-						(xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0)
-						(xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+5V_1_1"
-				(pin power_in line
-					(at 0 0 90)
-					(length 0)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -819,6 +637,261 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "transmitter_custom:XL63000_5V_Module"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(at 0 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "XL63000_5V_Module"
+				(at 0 -10.16 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "XL63000 buck-boost module (TPS63000 based) set to 5 V by its solder bridges, 1.6 A headline, less from a 1S cell [verify]. No EN pin used. Pin order VIN, GND, VOUT [verify] against the purchased board; IN- and OUT- pads are both GND."
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "xl63000 buck boost module 5v tps63000"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "XL63000_5V_Module_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "XL63000_5V_Module_1_1"
+				(pin passive line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "VOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:+5V"
+			(power)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Value" "+5V"
+				(at 0 3.556 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "+5V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54)
+						(xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0)
+						(xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1416,7 +1489,7 @@
 	)
 	(rectangle
 		(start 20.32 25.4)
-		(end 200.66 104.14)
+		(end 207.01 104.14)
 		(stroke
 			(width 0.2)
 			(type dash)
@@ -1424,9 +1497,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "c34a0d3f-acd7-4f48-9ec9-3ac8125dcca5")
+		(uuid "539c0bec-431e-4bd1-913a-ce1eec2878f1")
 	)
-	(text "PowerBoost 1000C module, 18650 cell and power switch"
+	(text "XL63000 buck-boost, IP2312 charger, 18650 cell and power switch"
 		(exclude_from_sim no)
 		(at 21.59 26.67 0)
 		(effects
@@ -1435,7 +1508,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "72899be6-8ef8-42c1-8f40-f5def6dc622a")
+		(uuid "2bbcc852-1477-4adb-a036-85082c982ecc")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x02")
@@ -1445,7 +1518,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "be96f91f-2f7b-4bf4-a714-8e3e22404bc7")
+		(uuid "54e72f62-6cf9-48d3-949b-5517747fee82")
 		(property "Reference" "J102"
 			(at 45.72 58.42 0)
 			(show_name no)
@@ -1500,10 +1573,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "d16a9d26-df8a-42ca-b050-115003bdbd22")
+			(uuid "e5fd72f5-a9ab-48af-be9e-538730ed93ee")
 		)
 		(pin "2"
-			(uuid "ac3d8342-1d3b-4ef0-b424-69142bb46c1a")
+			(uuid "bca95b47-07a9-453c-bae2-e68ff48a5fb1")
 		)
 		(instances
 			(project "transmitter"
@@ -1523,7 +1596,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8e07e265-2ba6-4d39-a120-88466bbff0e6")
+		(uuid "8d58cf7f-d48d-49a1-975c-299988f81064")
 	)
 	(global_label "VBAT"
 		(at 38.1 63.5 180)
@@ -1533,7 +1606,7 @@
 			)
 			(justify right)
 		)
-		(uuid "b95ae0a0-26df-4709-b5f2-9792dae7b411")
+		(uuid "bd7c3459-a999-497b-98c8-5ac6b2fd9b30")
 	)
 	(wire
 		(pts
@@ -1544,7 +1617,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "998029bd-57ef-4df1-9aa6-ca9faae7c956")
+		(uuid "2fbf3a6d-e0c7-48b9-8d55-539e570a9315")
 	)
 	(wire
 		(pts
@@ -1555,7 +1628,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1840b317-e20c-4370-8279-2faef9e2114b")
+		(uuid "33897966-eeca-46e4-841a-8f2020ccc087")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1565,7 +1638,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7bdd226b-a716-4648-a6a7-4cc815ae5bf0")
+		(uuid "c294d242-3ae5-4c3b-8877-fa332f3f0a1b")
 		(property "Reference" "#PWR0101"
 			(at 38.1 68.58 0)
 			(hide yes)
@@ -1621,7 +1694,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "8c6430ba-25df-430c-83d3-bcd8bc6577d7")
+			(uuid "5dd1894d-2972-4b63-991c-e057fbe6d92c")
 		)
 		(instances
 			(project "transmitter"
@@ -1641,13 +1714,13 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6b835648-a2d9-49f4-ad06-6d4a16e163bd")
+		(uuid "d96eadad-5d3f-42b0-9cb4-8d8acbedcf40")
 	)
 	(junction
 		(at 40.64 63.5)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "54790d04-4f6b-478b-bf58-f0e1b5a0970d")
+		(uuid "ec6e8b20-b7b2-4b1c-986e-19477f74729e")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -1657,7 +1730,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "97e6e8f0-34d8-4bb1-8200-d21dbc16ba32")
+		(uuid "556ee6de-007d-4aae-bb64-e89dcff0f3e0")
 		(property "Reference" "#FLG0102"
 			(at 40.64 58.42 0)
 			(hide yes)
@@ -1714,7 +1787,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d0c8efdc-dab8-4e0c-8481-c55fb17b65fa")
+			(uuid "7593f066-3d9d-4f67-b6d7-36acd0ec065c")
 		)
 		(instances
 			(project "transmitter"
@@ -1726,16 +1799,16 @@
 		)
 	)
 	(symbol
-		(lib_id "transmitter_custom:PowerBoost_1000C_Module")
-		(at 111.76 63.5 0)
+		(lib_id "transmitter_custom:IP2312_USBC_Charger_Module")
+		(at 83.82 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a6d96702-bc6d-41ca-90b8-528c5fe15d79")
+		(uuid "87e70bd0-4b13-4b68-ae2d-3bca6595c062")
 		(property "Reference" "U101"
-			(at 111.76 50.8 0)
+			(at 83.82 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1744,8 +1817,8 @@
 				)
 			)
 		)
-		(property "Value" "PowerBoost 1000C"
-			(at 135.89 66.04 0)
+		(property "Value" "IP2312 USB-C charger"
+			(at 83.82 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1754,8 +1827,8 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical"
-			(at 111.76 63.5 0)
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical"
+			(at 83.82 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1766,7 +1839,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 63.5 0)
+			(at 83.82 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1776,8 +1849,8 @@
 				)
 			)
 		)
-		(property "Description" "Adafruit PowerBoost 1000C module #2465: charger, 5 V boost, load sharing. Pins by name [verify] header order"
-			(at 111.76 63.5 0)
+		(property "Description" "IP2312 USB-C single-cell charger module, 4.2 V version only (4.35 V overcharges a standard 18650), 5 V in, charge current set by a resistor on the module (about 2 A), no load sharing"
+			(at 83.82 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1788,25 +1861,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "f9e586c1-4e09-411c-94c5-47c174ad04c9")
+			(uuid "fbeff049-07b2-4e40-9bf6-15908f5f8419")
 		)
 		(pin "2"
-			(uuid "9123627d-440b-4710-807e-e22c318055d3")
+			(uuid "dee3737e-d36b-4d50-a803-68f559755d3c")
 		)
 		(pin "3"
-			(uuid "b145e6e5-435d-4e19-a53c-2abf6ebf6366")
+			(uuid "d9b9e68a-8a2e-4651-8fbc-4a1bcd36f478")
 		)
 		(pin "4"
-			(uuid "39ec07a9-18f5-4548-a384-cb6303453f90")
-		)
-		(pin "5"
-			(uuid "17e297d9-c5d2-443f-a0d0-e24e6488c6b0")
-		)
-		(pin "6"
-			(uuid "736a2865-199d-4037-84a9-600f511606cd")
-		)
-		(pin "7"
-			(uuid "b3d3e054-d5cb-47f8-b625-2efb27518d5a")
+			(uuid "961f144b-6faa-4634-90a2-94c85ce59e03")
 		)
 		(instances
 			(project "transmitter"
@@ -1819,114 +1883,79 @@
 	)
 	(wire
 		(pts
-			(xy 101.6 58.42)
-			(xy 99.06 58.42)
+			(xy 73.66 60.96)
+			(xy 71.12 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "c8d556ac-1cd7-49df-8e89-025618a4e7e1")
+		(uuid "f0417420-f352-40c8-84ab-2892745f3ed5")
 	)
 	(global_label "USB_VBUS"
-		(at 99.06 58.42 180)
+		(at 71.12 60.96 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "8875391e-3854-437b-b8ef-5af1eef00779")
+		(uuid "24673d30-cbdf-4829-8a05-db79e5aedc1a")
 	)
 	(wire
 		(pts
-			(xy 101.6 60.96)
-			(xy 99.06 60.96)
+			(xy 93.98 60.96)
+			(xy 96.52 60.96)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "b77424f7-c3c2-4241-8134-f9e41e301907")
+		(uuid "b46f621c-f4d6-48a6-855c-6dd5dd1ec00c")
 	)
 	(global_label "VBAT"
-		(at 99.06 60.96 180)
+		(at 96.52 60.96 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right)
+			(justify left)
 		)
-		(uuid "2161abe8-197b-4138-87f3-c9cf2e314be1")
+		(uuid "7ce5a6f4-a524-4e56-8fd8-fd35b9704d89")
 	)
 	(wire
 		(pts
-			(xy 101.6 63.5)
-			(xy 99.06 63.5)
+			(xy 93.98 63.5)
+			(xy 96.52 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fb39abe1-dc19-4851-b55f-b30d3c075cd4")
-	)
-	(global_label "VS"
-		(at 99.06 63.5 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "55dcb956-85a1-44f4-bc88-89be2fcddb8f")
+		(uuid "2e9b7d81-9588-4e7f-846c-7833b997b40f")
 	)
 	(wire
 		(pts
-			(xy 101.6 66.04)
-			(xy 99.06 66.04)
+			(xy 96.52 63.5)
+			(xy 96.52 66.04)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8c83153e-1b4b-41d8-86f2-6c5b989f266f")
-	)
-	(global_label "EN"
-		(at 99.06 66.04 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "29bfe488-3a72-4979-bfd9-8d29ee6b340d")
-	)
-	(no_connect
-		(at 121.92 60.96)
-		(uuid "053deef8-e15f-49aa-bb3f-d006af85bcde")
-	)
-	(wire
-		(pts
-			(xy 111.76 71.12)
-			(xy 111.76 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "79572f2c-97b9-44a5-9205-11ac0c37ed13")
+		(uuid "c6dfdb90-0cee-4942-b2cf-e1158fa0abf7")
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 111.76 73.66 0)
+		(at 96.52 66.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "31531624-713f-4442-974f-6e6f34163297")
+		(uuid "420cf85a-6d56-40cf-9abf-e0c550b5c051")
 		(property "Reference" "#PWR0103"
-			(at 111.76 73.66 0)
+			(at 96.52 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1937,7 +1966,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 111.76 77.47 0)
+			(at 96.52 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1947,7 +1976,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 111.76 73.66 0)
+			(at 96.52 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1958,7 +1987,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 111.76 73.66 0)
+			(at 96.52 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1969,7 +1998,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 111.76 73.66 0)
+			(at 96.52 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1980,7 +2009,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "a149643a-bda1-4cf6-a944-8f4daf4aaf86")
+			(uuid "4d47b010-537f-46ad-af2f-07ad50050b45")
 		)
 		(instances
 			(project "transmitter"
@@ -1993,37 +2022,26 @@
 	)
 	(wire
 		(pts
-			(xy 121.92 58.42)
-			(xy 124.46 58.42)
+			(xy 83.82 71.12)
+			(xy 83.82 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "212d4f66-6bf7-4fe7-a757-1543a3739a4e")
-	)
-	(wire
-		(pts
-			(xy 124.46 58.42)
-			(xy 124.46 55.88)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b9165c52-5165-473f-87c6-2227c57d8daa")
+		(uuid "281ac515-a06f-4658-b881-12c6f3f056c4")
 	)
 	(symbol
-		(lib_id "power:+5V")
-		(at 124.46 55.88 0)
+		(lib_id "power:GND")
+		(at 83.82 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4de1a524-c902-45e2-9637-1ec0d1c331ae")
+		(uuid "ab4800bb-2aa7-4fa1-bc1d-9b97d064847d")
 		(property "Reference" "#PWR0104"
-			(at 124.46 55.88 0)
+			(at 83.82 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2033,8 +2051,8 @@
 				)
 			)
 		)
-		(property "Value" "+5V"
-			(at 124.46 52.07 0)
+		(property "Value" "GND"
+			(at 83.82 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2044,7 +2062,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 124.46 55.88 0)
+			(at 83.82 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2055,7 +2073,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 124.46 55.88 0)
+			(at 83.82 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2066,7 +2084,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 124.46 55.88 0)
+			(at 83.82 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2077,7 +2095,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c96f8ece-0725-406e-b732-90f6b222f22c")
+			(uuid "57fe3328-ba47-40cc-aca8-cb656ceace1c")
 		)
 		(instances
 			(project "transmitter"
@@ -2090,32 +2108,32 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 73.66)
-			(xy 119.38 73.66)
+			(xy 83.82 73.66)
+			(xy 91.44 73.66)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3a326df9-00db-429d-acce-0573a7601664")
+		(uuid "391227f6-7d89-47cc-88b6-4896bf137bfb")
 	)
 	(junction
-		(at 111.76 73.66)
+		(at 83.82 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "18ac9938-f3ea-40ba-ac99-115029ccd0ad")
+		(uuid "59a705eb-32a7-48a6-bba5-c49c8e7ae462")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 119.38 73.66 270)
+		(at 91.44 73.66 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "469105b8-5577-42d5-9d46-95df2783c5c4")
+		(uuid "679a4022-28d6-45cb-b4c0-1a459e96d790")
 		(property "Reference" "#FLG0105"
-			(at 119.38 73.66 0)
+			(at 91.44 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2126,7 +2144,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 123.19 73.66 0)
+			(at 95.25 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2137,7 +2155,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 119.38 73.66 0)
+			(at 91.44 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2148,7 +2166,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 119.38 73.66 0)
+			(at 91.44 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2159,7 +2177,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 119.38 73.66 0)
+			(at 91.44 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2170,7 +2188,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "f245edf0-7af9-4e37-964d-31c950e366a5")
+			(uuid "1d2abe6a-494b-4b2e-8adb-c1b419df462d")
 		)
 		(instances
 			(project "transmitter"
@@ -2183,15 +2201,15 @@
 	)
 	(symbol
 		(lib_id "Switch:SW_SPST")
-		(at 177.8 63.5 0)
+		(at 127 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "60feb0f9-ddeb-48ab-b899-7b8e54966509")
+		(uuid "e2d025de-e2ba-46a7-b254-ab215c53af6f")
 		(property "Reference" "SW101"
-			(at 177.8 55.88 0)
+			(at 127 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2201,7 +2219,7 @@
 			)
 		)
 		(property "Value" "Power switch"
-			(at 177.8 58.42 0)
+			(at 127 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2211,7 +2229,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 177.8 63.5 0)
+			(at 127 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2222,7 +2240,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 177.8 63.5 0)
+			(at 127 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2232,8 +2250,8 @@
 				)
 			)
 		)
-		(property "Description" "Hard power switch: closed pulls PowerBoost EN to GND = power off"
-			(at 177.8 63.5 0)
+		(property "Description" "Hard power switch in series with the cell positive line: closed = on"
+			(at 127 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2244,10 +2262,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "476f98ac-0c67-4305-bbcc-f36a41778823")
+			(uuid "38c5d48b-e044-4f92-b842-7c53714b9deb")
 		)
 		(pin "2"
-			(uuid "0418d626-8621-4f5a-8cf8-27b4713718c8")
+			(uuid "40293973-b4b8-4941-9a62-ece5df5c3b14")
 		)
 		(instances
 			(project "transmitter"
@@ -2260,58 +2278,169 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 63.5)
-			(xy 170.18 63.5)
+			(xy 121.92 63.5)
+			(xy 119.38 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5e6f5d8f-21a3-42c5-add4-53a8c5448a70")
+		(uuid "9154b765-d008-49c9-b089-a7da58a655e7")
 	)
-	(global_label "EN"
-		(at 170.18 63.5 180)
+	(global_label "VBAT"
+		(at 119.38 63.5 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right)
 		)
-		(uuid "029b5ebd-9762-40c0-a60f-c74443b271a2")
+		(uuid "72d4b5ba-3345-436d-98e6-82edbfd0acd0")
 	)
 	(wire
 		(pts
-			(xy 182.88 63.5)
-			(xy 185.42 63.5)
+			(xy 132.08 63.5)
+			(xy 134.62 63.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9015a746-8808-49f6-8519-e5e9e3145e1d")
+		(uuid "737392ae-19a0-49c1-9d2d-5fae8281e21f")
 	)
-	(wire
-		(pts
-			(xy 185.42 63.5)
-			(xy 185.42 66.04)
+	(global_label "VBAT_SW"
+		(at 134.62 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
 		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9471d03-bce2-4ee5-b8f3-c6e8f762c9d1")
+		(uuid "eba98049-72af-4e2e-8dba-5de25a3dca73")
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 185.42 66.04 0)
+		(lib_id "transmitter_custom:XL63000_5V_Module")
+		(at 168.91 63.5 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4d1be14a-38aa-4615-939e-1ae5188ba71c")
+		(uuid "c9a4ecb3-2ef7-4ed4-bce2-edb9b6dd62b7")
+		(property "Reference" "U102"
+			(at 168.91 52.07 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "XL63000-5V"
+			(at 168.91 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical"
+			(at 168.91 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 168.91 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "XL63000 buck-boost module (TPS63000 based) set to 5 V by its solder bridges, 1.6 A headline, less from a 1S cell [verify]"
+			(at 168.91 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "72c38218-404d-449f-994d-e88db07e85bd")
+		)
+		(pin "2"
+			(uuid "95ee74d5-7ffa-41d5-a76f-fff08eba7e92")
+		)
+		(pin "3"
+			(uuid "e8e38053-d010-4dee-8a56-79675b1c12df")
+		)
+		(instances
+			(project "transmitter"
+				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
+					(reference "U102")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 158.75 60.96)
+			(xy 156.21 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e34872b6-93b3-463e-94f5-d6dced68e498")
+	)
+	(global_label "VBAT_SW"
+		(at 156.21 60.96 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "76c7a288-69da-4d32-8295-fab50b040e0d")
+	)
+	(wire
+		(pts
+			(xy 168.91 71.12)
+			(xy 168.91 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8723551a-8d3d-47ec-a863-674771289326")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 168.91 73.66 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "122e7d3d-8ce7-4496-8bde-f1f2646ed497")
 		(property "Reference" "#PWR0106"
-			(at 185.42 66.04 0)
+			(at 168.91 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2322,7 +2451,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 185.42 69.85 0)
+			(at 168.91 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2332,7 +2461,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 185.42 66.04 0)
+			(at 168.91 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2343,7 +2472,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 185.42 66.04 0)
+			(at 168.91 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2354,7 +2483,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 185.42 66.04 0)
+			(at 168.91 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2365,7 +2494,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "47e8acca-94ae-4185-92f8-abada3d8af2d")
+			(uuid "4960321b-77c5-44ab-89ad-656f5aa62964")
 		)
 		(instances
 			(project "transmitter"
@@ -2376,39 +2505,60 @@
 			)
 		)
 	)
+	(wire
+		(pts
+			(xy 179.07 60.96)
+			(xy 181.61 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "347e15c1-5910-4e4f-95a8-31ce9263e40d")
+	)
+	(wire
+		(pts
+			(xy 181.61 60.96)
+			(xy 181.61 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb1e8b61-418e-4747-8ce6-548bb9f29c39")
+	)
 	(symbol
-		(lib_id "Device:C_Polarized")
-		(at 152.4 68.58 0)
+		(lib_id "power:+5V")
+		(at 181.61 58.42 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "84e99848-04cb-40d1-b11d-64db2e8782ef")
-		(property "Reference" "C101"
-			(at 156.21 67.31 0)
+		(uuid "bf3660b5-e001-4fae-a24e-c4e45da9848b")
+		(property "Reference" "#PWR0107"
+			(at 181.61 58.42 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "470uF 10V"
-			(at 156.21 69.85 0)
+		(property "Value" "+5V"
+			(at 181.61 54.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
-			(at 152.4 68.58 0)
+		(property "Footprint" ""
+			(at 181.61 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2419,7 +2569,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 68.58 0)
+			(at 181.61 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2429,8 +2579,8 @@
 				)
 			)
 		)
-		(property "Description" "5 V output bulk, low-ESR radial, same part as RX C1"
-			(at 152.4 68.58 0)
+		(property "Description" ""
+			(at 181.61 58.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2441,10 +2591,86 @@
 			)
 		)
 		(pin "1"
-			(uuid "696c0fb1-fc1e-44c5-ae9c-a2eca3267391")
+			(uuid "1d1e6029-27bb-49de-9597-99dbd425a32d")
+		)
+		(instances
+			(project "transmitter"
+				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
+					(reference "#PWR0107")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 190.5 68.58 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8e771b5b-7666-48de-8342-f5477a5b858c")
+		(property "Reference" "C101"
+			(at 194.31 67.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "470uF 10V"
+			(at 194.31 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+			(at 190.5 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "5 V output bulk, low-ESR radial, same part as RX C1"
+			(at 190.5 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "89176ed7-d6f9-4427-9b00-dcaeecefb16f")
 		)
 		(pin "2"
-			(uuid "6f815f40-e2cd-4604-bdcf-bcabe0204d22")
+			(uuid "f08c0204-0d03-4da5-bc5a-65d598078cef")
 		)
 		(instances
 			(project "transmitter"
@@ -2457,26 +2683,26 @@
 	)
 	(wire
 		(pts
-			(xy 152.4 64.77)
-			(xy 152.4 62.23)
+			(xy 190.5 64.77)
+			(xy 190.5 62.23)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e2b11cf7-a675-41ac-b56a-a1c454de09e0")
+		(uuid "0a03d17f-fe71-4a3e-84fa-8ec721bf8367")
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 152.4 62.23 0)
+		(at 190.5 62.23 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d5603ce5-5766-4198-8e63-12e5a0d1244b")
-		(property "Reference" "#PWR0107"
-			(at 152.4 62.23 0)
+		(uuid "61d9456c-03cb-4958-9a11-08df18ae1b4e")
+		(property "Reference" "#PWR0108"
+			(at 190.5 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2487,7 +2713,7 @@
 			)
 		)
 		(property "Value" "+5V"
-			(at 152.4 58.42 0)
+			(at 190.5 58.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2497,7 +2723,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 152.4 62.23 0)
+			(at 190.5 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2508,7 +2734,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 62.23 0)
+			(at 190.5 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2519,7 +2745,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 152.4 62.23 0)
+			(at 190.5 62.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2530,93 +2756,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "17e1baf5-656a-4142-b9c9-20fd6a62799f")
-		)
-		(instances
-			(project "transmitter"
-				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
-					(reference "#PWR0107")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 152.4 72.39)
-			(xy 152.4 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ae480641-a82d-42da-bf3f-3264de5074c4")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 152.4 74.93 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "576eceda-33f7-4b8f-8ad8-f5413bfcb96c")
-		(property "Reference" "#PWR0108"
-			(at 152.4 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 152.4 78.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 152.4 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 152.4 74.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c79f08a7-c33a-485b-bd6e-5629685e91d0")
+			(uuid "f18742c9-6091-42bf-ae61-fab197bac806")
 		)
 		(instances
 			(project "transmitter"
@@ -2627,27 +2767,135 @@
 			)
 		)
 	)
-	(text "Switch closed = power off (EN to GND)."
-		(exclude_from_sim no)
-		(at 88.9 85.09 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
+	(wire
+		(pts
+			(xy 190.5 72.39)
+			(xy 190.5 74.93)
 		)
-		(uuid "6bc6ffcb-7991-432a-ac32-b4316a50cd61")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "62b3bcee-92a5-4a23-937e-ae9733fb5df9")
 	)
-	(text "Do not feed the 5V pad from outside while off."
+	(symbol
+		(lib_id "power:GND")
+		(at 190.5 74.93 0)
+		(unit 1)
 		(exclude_from_sim no)
-		(at 88.9 88.9 0)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "cc843cbf-a7ad-42bb-a10a-617e8d77dc7d")
+		(property "Reference" "#PWR0109"
+			(at 190.5 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 190.5 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 74.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1c898bce-fc13-4f55-be35-ba8b68cba620")
+		)
+		(instances
+			(project "transmitter"
+				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
+					(reference "#PWR0109")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "Switch closed = on (series, cell + line). Charge with it open."
+		(exclude_from_sim no)
+		(at 22.86 85.09 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "45f584d3-dc56-47b7-a873-94c789bb0662")
+		(uuid "ba948e00-f925-45f4-8159-7d1c5420df7b")
+	)
+	(text "Charging while running is not supported (no load sharing)."
+		(exclude_from_sim no)
+		(at 22.86 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "528c08c9-6f4b-4936-b3f1-ec824fe40447")
+	)
+	(text "Use the 4.2 V IP2312 module, not 4.35 V."
+		(exclude_from_sim no)
+		(at 22.86 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "1dafabcd-f632-487f-9909-583eac5d34a5")
+	)
+	(text "Do not feed the +5V rail from outside while off."
+		(exclude_from_sim no)
+		(at 22.86 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "ef841817-f4e9-43ad-acf1-154c889e2ca2")
 	)
 	(rectangle
 		(start 20.32 111.76)
@@ -2659,9 +2907,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "a70bc0e9-e7b2-4e37-ac10-9981e9326624")
+		(uuid "fd727681-81f8-4c73-a493-743bcbb73e38")
 	)
-	(text "USB pad ESD clamp and USB-present sense"
+	(text "Charger USB-C input ESD clamp and USB-present sense"
 		(exclude_from_sim no)
 		(at 21.59 113.03 0)
 		(effects
@@ -2670,7 +2918,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "fbf51e8a-4036-4423-9869-4a75bee969dc")
+		(uuid "6177e4b0-c704-4628-a013-b35e1020e0d9")
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
@@ -2680,7 +2928,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "67992522-2c47-4c72-8755-5aa1281945c1")
+		(uuid "c5ee5eae-a936-4246-9b2d-8cf58f949b4a")
 		(property "Reference" "D101"
 			(at 49.53 138.43 90)
 			(show_name no)
@@ -2725,7 +2973,7 @@
 				)
 			)
 		)
-		(property "Description" "TVS on the PowerBoost USB pad, ESD clamp only (not over-voltage protection); same part as D502"
+		(property "Description" "TVS on the charger module VBUS input, ESD clamp only (not over-voltage protection); same part as D502"
 			(at 45.72 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2737,10 +2985,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "3a9178c2-46f3-4c5d-a412-eea779fbfea5")
+			(uuid "a08b157f-6cf0-4fd8-bbe7-bc639ded116f")
 		)
 		(pin "2"
-			(uuid "aee545f6-6fec-4ff6-99de-f18f9774ef11")
+			(uuid "b81e255a-978c-4628-94cd-005a8bee14e9")
 		)
 		(instances
 			(project "transmitter"
@@ -2760,7 +3008,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "847a5894-8ac1-47dd-96db-495442cd7e26")
+		(uuid "f9087bff-65a4-48d8-aec0-0b0a2b7aa1e5")
 	)
 	(global_label "USB_VBUS"
 		(at 45.72 133.35 0)
@@ -2770,7 +3018,7 @@
 			)
 			(justify left)
 		)
-		(uuid "d911b8df-31d5-4623-a524-f6d28b68bad4")
+		(uuid "e4d7f456-48ed-4520-bc63-8052e2cd0919")
 	)
 	(wire
 		(pts
@@ -2781,7 +3029,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7fb12b7b-4d0b-4640-a672-db17e3e5bdc4")
+		(uuid "fa302960-b616-4f00-823a-98251ac95331")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2791,8 +3039,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0f7e9a6a-d549-4b4b-9a9b-ca49c43d4481")
-		(property "Reference" "#PWR0109"
+		(uuid "3f56ad51-64a9-4270-815d-d2543d20cec5")
+		(property "Reference" "#PWR0110"
 			(at 45.72 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -2847,12 +3095,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f6326a3c-a2a6-44dc-bbcf-108219897096")
+			(uuid "80e407ff-d299-4eb5-9ae1-927ac76a7977")
 		)
 		(instances
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
-					(reference "#PWR0109")
+					(reference "#PWR0110")
 					(unit 1)
 				)
 			)
@@ -2866,7 +3114,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "366d5fbf-b761-4783-a6db-d8f0d587aa72")
+		(uuid "2edcedf0-a787-42be-a191-d25ea1c70250")
 		(property "Reference" "R101"
 			(at 105.41 133.35 0)
 			(show_name no)
@@ -2923,10 +3171,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f2b9d0db-bfe3-4e2f-9473-8afa9f54408a")
+			(uuid "71f36b9b-77c5-4196-b771-7812f9225ac9")
 		)
 		(pin "2"
-			(uuid "2573e4c0-92d0-45ea-a03a-5c0d6a7adcd4")
+			(uuid "268c46a6-6775-4923-9503-3f4cb50750b0")
 		)
 		(instances
 			(project "transmitter"
@@ -2946,7 +3194,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e0f02086-bda8-4aec-aabf-7d647024f81d")
+		(uuid "47960ff4-c069-406a-8dd2-3b285c82691f")
 	)
 	(global_label "USB_VBUS"
 		(at 101.6 128.27 0)
@@ -2956,7 +3204,7 @@
 			)
 			(justify left)
 		)
-		(uuid "33ded9ce-0f1f-4e02-82e7-399b011e8ba4")
+		(uuid "6a50c468-7e8e-41e1-8418-be9f26aa55d8")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2966,7 +3214,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "41476032-3df7-47f0-bb23-4228dc0c1f65")
+		(uuid "a8bd9426-85e7-463d-acf4-0c143a37a3f3")
 		(property "Reference" "R102"
 			(at 105.41 140.97 0)
 			(show_name no)
@@ -3023,10 +3271,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f92cd060-3644-4205-bcad-2dc8d5a35045")
+			(uuid "27c507e5-d9ee-4d37-a974-ed4ff54d0158")
 		)
 		(pin "2"
-			(uuid "b5254a53-fda5-4930-b9c3-05f27bef0236")
+			(uuid "770f527c-7519-4d01-8581-ba9752c3b238")
 		)
 		(instances
 			(project "transmitter"
@@ -3046,7 +3294,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "df434309-93e8-490b-8ab1-f19cffd8e2fc")
+		(uuid "c91dceec-4add-4fd4-ba10-31ec771729e2")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3056,8 +3304,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "063d4918-6e03-4e1f-9f08-5c9c3b07c2c0")
-		(property "Reference" "#PWR0110"
+		(uuid "c507ec41-d0d7-4cac-8976-789d2c015c75")
+		(property "Reference" "#PWR0111"
 			(at 101.6 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -3112,12 +3360,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8f59d797-3872-42b4-9463-6760972dad59")
+			(uuid "a442763f-a99c-400e-b774-e8b81e2af76a")
 		)
 		(instances
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
-					(reference "#PWR0110")
+					(reference "#PWR0111")
 					(unit 1)
 				)
 			)
@@ -3132,7 +3380,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "832c1369-2ee9-49e8-bb01-a7d397fb0461")
+		(uuid "e6797aaa-b188-4c10-8b90-53327b78e64a")
 	)
 	(global_label "USB_PRESENT"
 		(at 111.76 138.43 0)
@@ -3142,7 +3390,7 @@
 			)
 			(justify left)
 		)
-		(uuid "518a26db-a37f-459a-a185-8a7ff5c9311a")
+		(uuid "0d68b293-b37f-4236-a4c4-b1a28e2c5cdc")
 	)
 	(text "5.25 V gives 3.12 V at PC15, 4.5 V gives 2.68 V."
 		(exclude_from_sim no)
@@ -3153,7 +3401,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "0793689d-8480-44d3-8ba0-dd18d543f45c")
+		(uuid "74bd67a4-5fd0-4de1-a62e-d155dadc710f")
 	)
 	(rectangle
 		(start 210.82 25.4)
@@ -3165,9 +3413,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "b6c333e3-83dc-4c1b-9f15-3a79ceb14969")
+		(uuid "6e903be1-a1b9-40b6-83bd-75870018ecca")
 	)
-	(text "Battery sense from VS"
+	(text "Battery sense from the cell node (VBAT)"
 		(exclude_from_sim no)
 		(at 212.09 26.67 0)
 		(effects
@@ -3176,7 +3424,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "d4d35680-b280-4de6-acda-47bd7ef9f061")
+		(uuid "abedb07f-8857-4ab4-aafa-1b2e628e4d0b")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3186,7 +3434,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "bf803c2a-ade9-4391-82b6-060fd5e47341")
+		(uuid "33234e34-bc23-4dff-98b0-dc9d2c1ced8a")
 		(property "Reference" "R113"
 			(at 237.49 49.53 0)
 			(show_name no)
@@ -3243,10 +3491,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "1e1dafe5-8b5a-42dd-a268-8f633397a29b")
+			(uuid "331eaebd-3058-4627-b637-c5cfe86c6896")
 		)
 		(pin "2"
-			(uuid "62ae91e9-2ab3-4229-9b04-b752039a1213")
+			(uuid "b5c2bbdd-a383-4a2c-9810-9ab5df975a47")
 		)
 		(instances
 			(project "transmitter"
@@ -3266,9 +3514,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "79ff0428-7253-476e-8860-353ba557e97b")
+		(uuid "5c2d476b-c060-46a5-a807-d0a893291b1e")
 	)
-	(global_label "VS"
+	(global_label "VBAT"
 		(at 233.68 44.45 0)
 		(effects
 			(font
@@ -3276,7 +3524,7 @@
 			)
 			(justify left)
 		)
-		(uuid "8ccf9997-bb9f-4b7a-8d67-6b8d0d46295f")
+		(uuid "47ab8a31-c9c8-4e9c-9a07-d9229a4395ca")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3286,7 +3534,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3da0b329-f21d-4eae-b2b6-c7bedf7b3ed2")
+		(uuid "64c1978e-6dad-4e53-b980-4f65d453640d")
 		(property "Reference" "R114"
 			(at 237.49 57.15 0)
 			(show_name no)
@@ -3343,10 +3591,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "868e032c-b861-4dce-97d0-073beaebb4d5")
+			(uuid "4ca10841-3666-4cce-91bc-d46a3b3089ef")
 		)
 		(pin "2"
-			(uuid "5dae7db0-7f1d-4048-b18d-fd38a608ab9b")
+			(uuid "656f22b1-35d0-4fe0-a65e-9cc8a184a1a4")
 		)
 		(instances
 			(project "transmitter"
@@ -3366,7 +3614,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6aeca199-1f39-4f65-bfd8-dbf222f5d762")
+		(uuid "a4363495-8137-49c8-90eb-891556837237")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3376,8 +3624,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "84a2b673-9cc0-44b8-9fde-5ef623cd718e")
-		(property "Reference" "#PWR0111"
+		(uuid "a8ff57bf-43fe-4963-8d08-df170c6d094b")
+		(property "Reference" "#PWR0112"
 			(at 233.68 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -3432,12 +3680,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "2dcfde5a-a9b5-42f9-9e7d-0dd60c2d9765")
+			(uuid "4d188399-4aa7-42c4-90f5-8b6d31391c93")
 		)
 		(instances
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
-					(reference "#PWR0111")
+					(reference "#PWR0112")
 					(unit 1)
 				)
 			)
@@ -3451,7 +3699,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "02886c14-0ecf-49eb-81b5-f93fc0e8b492")
+		(uuid "c798e881-0411-4f66-88ea-bd1adb5113d2")
 		(property "Reference" "C116"
 			(at 257.81 57.15 0)
 			(show_name no)
@@ -3508,10 +3756,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "55bd4c61-a73e-4a18-ae50-ee44d103b8f6")
+			(uuid "92b70ea1-4a9c-4fb6-940c-8426a6842d03")
 		)
 		(pin "2"
-			(uuid "160b67d9-3f4c-48b4-9314-4025ce86e3e0")
+			(uuid "9705962b-be86-40fc-a751-fc1aa559d5c2")
 		)
 		(instances
 			(project "transmitter"
@@ -3531,7 +3779,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6999e313-7f74-4b39-9036-1fc1efa76622")
+		(uuid "7b107558-f024-422e-945e-7812db79bc98")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3541,8 +3789,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9718c0d2-5d73-41c9-b555-18067344b1f0")
-		(property "Reference" "#PWR0112"
+		(uuid "c5a8e73e-115b-4efa-a4bd-bcef20e81998")
+		(property "Reference" "#PWR0113"
 			(at 254 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -3597,12 +3845,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a0635bc8-2f84-4e44-8145-0ff2d15ef608")
+			(uuid "f125d4b5-31ce-4e82-ae5f-b57a26fafa8d")
 		)
 		(instances
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/45fae1b7-d427-41c7-b9c1-82a972767d97"
-					(reference "#PWR0112")
+					(reference "#PWR0113")
 					(unit 1)
 				)
 			)
@@ -3617,7 +3865,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "59ff35db-b7e1-40d0-b18b-71bdb15fa205")
+		(uuid "a0a03fc9-1787-42ad-a948-9ecb6934f3fb")
 	)
 	(wire
 		(pts
@@ -3628,19 +3876,19 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b3e52293-633c-492b-85c7-804822661b90")
+		(uuid "984d7000-2ea8-45b2-ae51-9e7f7cf1547a")
 	)
 	(junction
 		(at 233.68 54.61)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7a247833-1783-4828-8db5-0f3125a8c102")
+		(uuid "9968c1ee-f365-45d3-886c-7eb34440c820")
 	)
 	(junction
 		(at 254 54.61)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7fc3a3b9-e36a-47ca-9638-17dcdead2527")
+		(uuid "d5202166-46b8-4a2a-b407-f2c5a1bae4e6")
 	)
 	(global_label "VBAT_SENSE"
 		(at 266.7 54.61 0)
@@ -3650,7 +3898,7 @@
 			)
 			(justify left)
 		)
-		(uuid "bf5797e6-2eec-4b3b-963d-2a61af241b91")
+		(uuid "8aa9a2ef-7e3a-42c3-a2c1-078f97e0a9a6")
 	)
 	(text "Divider idle drain about 21 uA (200k at 4.2 V)."
 		(exclude_from_sim no)
@@ -3661,9 +3909,9 @@
 			)
 			(justify left top)
 		)
-		(uuid "2a06d229-b054-4f05-9862-f850194ce188")
+		(uuid "a30b0d4a-fe41-4dfd-ad02-ae8092958493")
 	)
-	(text "VS follows the cell when USB is absent; the reading is ignored with USB present."
+	(text "Reads the cell directly; ignore the reading while USB present."
 		(exclude_from_sim no)
 		(at 241.3 85.09 0)
 		(effects
@@ -3672,7 +3920,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "055c8acd-e320-4376-8c12-432c2c42d669")
+		(uuid "2a9d4ab0-0201-4f62-b63e-f98c8ca8b9f8")
 	)
 	(text "Notes"
 		(exclude_from_sim no)
@@ -3683,9 +3931,9 @@
 			)
 			(justify left top)
 		)
-		(uuid "879f2646-20f0-4438-9090-567e852bf19a")
+		(uuid "6a366031-b77f-4789-afbd-1f2d8be0ef98")
 	)
-	(text "- U101 PowerBoost 1000C: charger, 5 V boost and load sharing on one module\n- Charge through the module micro-B port; cell J102 is protected, 2 A or better\n- SW101 pulls EN to GND = off; +5V feeds Black Pill, radio LDO, USB host, microSD\n- D101 clamps ESD on the USB pad; it does not protect against over-voltage\n- Header order of U101 is drawn by pin name: check against the purchased board"
+	(text "- U101 IP2312 charger module: 4.2 V only, no load sharing, charge with switch off\n- U102 XL63000 module set to 5 V by solder bridges, VIN from SW101, no EN used\n- SW101 in series in the cell + line, closed = on; charger stays on the cell\n- D101 clamps ESD at the charger input; it does not protect against over-voltage\n- Module pin order is drawn by name: check against the purchased boards\n- +5V feeds Black Pill, radio LDO, USB host, microSD"
 		(exclude_from_sim no)
 		(at 20.32 177.8 0)
 		(effects
@@ -3694,7 +3942,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "88fc885a-b252-4133-87ad-5dbdbc704cc7")
+		(uuid "92a9a8ef-cdc8-4a68-a066-0b7cfac0fd78")
 	)
 	(embedded_fonts no)
 )

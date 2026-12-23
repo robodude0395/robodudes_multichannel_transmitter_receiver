@@ -1,0 +1,5 @@
+# Python packages for visualizer.py
+pyserial>=3.5
+
+# tkinter is part of the Python standard library but is not installable with pip.
+# On Debian/Ubuntu install it with: sudo apt install python3-tk

@@ -1,13 +1,13 @@
-// Quick bring-up test: reads every transmitter input and prints it on USART1.
+// Quick bring-up test: reads every transmitter input and prints it over USB CDC.
 // Throwaway; separate from the main firmware. Arduino STM32 core + Wire only.
 //
-// UART : USART1, PA9 = TX, PA10 = RX, 115200 8N1 (USB-serial adapter)
+// Log  : USB CDC on the Black Pill USB-C (PA11/PA12), shows up as /dev/ttyACM*.
+//        Bench-only: do not use together with the USB-A host port J502.
 // I2C  : I2C1, PB6 = SCL, PB7 = SDA, 400 kHz, TCA9555 at 0x20
 // ADC  : 12-bit raw, PA0..PA5 axes, PA6/PA7 pots, PB0 battery sense
 #include <Arduino.h>
 #include <Wire.h>
 
-static Uart Console(PA10, PA9);  // HardwareSerial on this core: (RX, TX)
 
 static const uint8_t TCA_ADDR = 0x20;
 
@@ -47,31 +47,34 @@ static bool readExpander(uint16_t &word) {
 
 static void printBinary16(uint16_t w) {
   for (int i = 15; i >= 0; i--) {
-    Console.print((w >> i) & 1);
-    if (i == 8) Console.print('_');
+    Serial.print((w >> i) & 1);
+    if (i == 8) Serial.print('_');
   }
 }
 
 static void scanI2c() {
-  Console.println("I2C scan:");
+  Serial.println("I2C scan:");
   int found = 0;
   for (uint8_t a = 1; a < 127; a++) {
     Wire.beginTransmission(a);
     if (Wire.endTransmission() == 0) {
-      Console.print("  found 0x");
-      Console.println(a, HEX);
+      Serial.print("  found 0x");
+      Serial.println(a, HEX);
       found++;
     }
   }
-  if (!found) Console.println("  no devices (check SDA/SCL wiring and pull-ups)");
+  if (!found) Serial.println("  no devices (check SDA/SCL wiring and pull-ups)");
 }
 
 void setup() {
-  Console.begin(115200);
+  Serial.begin(115200);  // baud is ignored over USB CDC
+  // Wait up to 5 s for a terminal to open the port so the banner is not lost.
+  uint32_t t0 = millis();
+  while (!Serial && (millis() - t0) < 5000) {}
   delay(200);
-  Console.println();
-  Console.println("=== Transmitter input bring-up test ===");
-  Console.println("USART1 115200 8N1. ADC raw 12-bit. Pressed = bit 0 (active low).");
+  Serial.println();
+  Serial.println("=== Transmitter input bring-up test ===");
+  Serial.println("USB CDC. ADC raw 12-bit. Pressed = bit 0 (active low).");
 
   analogReadResolution(12);
   Wire.setSDA(PB7);
@@ -84,10 +87,10 @@ void setup() {
   uint16_t w;
   expanderOk = readExpander(w);
   if (expanderOk) {
-    Console.println("TCA9555 at 0x20: OK");
+    Serial.println("TCA9555 at 0x20: OK");
     lastWord = w;
   } else {
-    Console.println("ERROR: TCA9555 at 0x20 did not ACK. Digital inputs unavailable; analog still reported.");
+    Serial.println("ERROR: TCA9555 at 0x20 did not ACK. Digital inputs unavailable; analog still reported.");
   }
 }
 
@@ -100,25 +103,25 @@ void loop() {
   uint16_t w = lastWord;
   bool ok = readExpander(w);
   if (ok && !expanderOk) {
-    Console.println("TCA9555 recovered");
+    Serial.println("TCA9555 recovered");
     lastWord = w;
   }
-  if (!ok && expanderOk) Console.println("ERROR: TCA9555 read failed");
+  if (!ok && expanderOk) Serial.println("ERROR: TCA9555 read failed");
   expanderOk = ok;
 
   if (ok) {
     uint16_t diff = (w ^ lastWord) & USED_MASK;
     for (int i = 0; i < 16; i++) {
       if (diff & (1u << i)) {
-        Console.print("CHANGED: ");
-        Console.print(NAMES[i]);
-        Console.println((w & (1u << i)) ? " released" : " pressed");
+        Serial.print("CHANGED: ");
+        Serial.print(NAMES[i]);
+        Serial.println((w & (1u << i)) ? " released" : " pressed");
       }
     }
     lastWord = w;
   } else if ((int32_t)(now - nextProbe) >= 0) {
     nextProbe = now + 2000;
-    Console.println("ERROR: TCA9555 not responding (0x20)");
+    Serial.println("ERROR: TCA9555 not responding (0x20)");
   }
 
   if ((int32_t)(now - nextPrint) >= 0) {
@@ -128,28 +131,28 @@ void loop() {
     for (int i = 0; i < 9; i++) raw[i] = analogRead(ANALOG_PINS[i]);
     uint32_t vbat_mv = (uint32_t)raw[8] * VREF_MV * DIV_NUM / 4095;
 
-    Console.print("AX:");
-    for (int i = 0; i < 6; i++) { Console.print(' '); Console.print(raw[i]); }
-    Console.print(" POT: "); Console.print(raw[6]);
-    Console.print(' ');      Console.print(raw[7]);
-    Console.print(" VBAT: "); Console.print(raw[8]);
-    Console.print(" ("); Console.print(vbat_mv); Console.print(" mV approx)");
+    Serial.print("AX:");
+    for (int i = 0; i < 6; i++) { Serial.print(' '); Serial.print(raw[i]); }
+    Serial.print(" POT: "); Serial.print(raw[6]);
+    Serial.print(' ');      Serial.print(raw[7]);
+    Serial.print(" VBAT: "); Serial.print(raw[8]);
+    Serial.print(" ("); Serial.print(vbat_mv); Serial.print(" mV approx)");
 
     if (expanderOk) {
-      Console.print(" IO:");
+      Serial.print(" IO:");
       printBinary16(lastWord);
-      Console.print(" PRESSED:");
+      Serial.print(" PRESSED:");
       bool any = false;
       for (int i = 0; i < 14; i++) {
         if (!(lastWord & (1u << i))) {
-          Console.print(' '); Console.print(NAMES[i]);
+          Serial.print(' '); Serial.print(NAMES[i]);
           any = true;
         }
       }
-      if (!any) Console.print(" -");
+      if (!any) Serial.print(" -");
     } else {
-      Console.print(" IO: n/a (expander error)");
+      Serial.print(" IO: n/a (expander error)");
     }
-    Console.println();
+    Serial.println();
   }
 }

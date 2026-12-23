@@ -8,7 +8,7 @@ Custom RC transmitter. nRF24L01+ PA/LNA radio, STM32F411 Black Pill, 1.8" ST7735
 ## Files
 - `design-brief.md` (this folder): the user's original notes. Never modify.
 - `docs/design.md` and the topic files it indexes: the v5 design, updated with the round 3 answers. `docs/design-future-features.md` lists dropped and deferred features.
-- `docs/open-questions.md`: tracked decisions OQ-01..OQ-43, each with its `Decision:` line. `docs/open-questions-answers.md`: your answers, verbatim.
+- `docs/open-questions.md`: tracked decisions OQ-01..OQ-48, each with its `Decision:` line. `docs/open-questions-answers.md`: your answers, verbatim.
 - `hardware/transmitter/` and `hardware/receiver/`: the KiCad schematics, BOMs and rendered images (updated for the TCA9555 expander, the 5-pin SWD header and the re-pinned nRF24 CE/IRQ).
 - `docs/.review/`: latest independent review output.
 
@@ -31,12 +31,23 @@ Custom RC transmitter. nRF24L01+ PA/LNA radio, STM32F411 Black Pill, 1.8" ST7735
 - Input expansion (OQ-02, 21): one **TCA9555** I2C expander (address 0x20, I2C1 on PB6/PB7, polled in the control tick, no interrupt line) replaces the three 74HC165. The MCP23017 you asked for has output-only GPA7/GPB7; you chose the pin-compatible TCA9555 and the re-pin (nRF24 CE on PC14, IRQ on PB1). SD card-detect is removed. Round 4: it reads 14 controls (P1.6 and P1.7 spare); PC15 is USB present. **OPEN:** the TCA9555 is surface-mount only and no module is verified; you chose to keep it. Pick a breakout module, a TSSOP-24 to DIP adapter, or a different part (design-hardware.md section 2, OQ-02).
 - SWD header (OQ-03): 5 pins GND, SWCLK, SWDIO, 3V3 sense (1 kohm, sense only), NRST. The UART program port stays.
 - Radio (OQ-08, 34): four profiles Safe, Medium, Extreme (warning and opt-in), Custom; module type standard or PA/LNA selects the stored Medium PA level (to be confirmed by measurement). The regional cap is gone. Not legal advice.
-- Power (OQ-07, 44, 45; round 4 supersedes OQ-38): 1S cell bank of about 2000 mAh (about 15 h), generic protected cell (at least 2 A) that you supply. Adafruit PowerBoost 1000C (own micro-B charge port, 5 V rail, EN-pin power switch), Black Pill regulator for the MCU, MCP1702-3302E/TO TO-92 for the radio with 220 uF at the module, host VBUS always on behind a 0.5 A PTC, through-hole TVS and 1N4148 USB ESD clamps, microSD SPI module, no small SMD parts, shared TX/RX parts. The Black Pill USB-C stays unused.
-- Receiver (OQ-27): monitors a 2S to 4S pack through a 5 V BEC, divider 100k/6.2k before the BEC, cell auto-detect, 3.3 V per cell warning.
+- Power (OQ-07, 44, 45, 46; round 4 supersedes OQ-38): 1S cell bank of about 2000 mAh (about 15 h), generic protected cell (at least 2 A) that you supply. XL63000-5V buck-boost module for the 5 V rail and IP2312 USB-C charger module (4.2 V version, no load sharing, charge with the switch off), series power switch in the cell + line (round 5, OQ-46, replaces the PowerBoost 1000C), Black Pill regulator for the MCU, MCP1702-3302E/TO TO-92 for the radio with 220 uF at the module, host VBUS always on behind a 0.5 A PTC, through-hole TVS and 1N4148 USB ESD clamps, microSD SPI module, no small SMD parts, shared TX/RX parts. The Black Pill USB-C stays unused.
+- Receiver (OQ-27): monitors a 2S to 4S pack through a 5 V BEC, divider 100k/5.1k before the BEC, cell auto-detect, 3.3 V per cell warning.
 - Startup (OQ-25, 32): the radio does not start muted, no throttle lockout; reset policy (b) resume at once, at most 3 resets in 10 s. Flash writes wait for a mute (OQ-35).
 - Mixer (OQ-20) is out of scope; Phase 5 is removed and the later phases are 5a to 5d. See `docs/design-future-features.md`.
 
+## 2026-12-22 update
+- SD bring-up test (`tools/bringup/sd_image_test`) built; the user reports the SD card communication works (user-reported, not verified by an agent).
+- The USB HID host spike is pulled forward into Phase 0 at the user's request (OQ-47) as a go/no-go for the USB-A port J502 before the bottom shell is designed: `tools/bringup/usb_input_test` (built). Phase 5a itself is not started and its entry stays Phase 3 exit.
+## 2026-12-23 update (all user-reported, none agent-verified)
+- USB host spike result: **GO** (OQ-47). The user tested devices on J502 and logged them in the "Tested USB devices" table in `design-ui-profiles.md` section 3.6; an arcade controller (digital joystick, 8 extra buttons) was added today. J502 stays and the bottom shell can proceed with its cut-out. Phase 5a entry is unchanged (Phase 3 exit).
+- Buzzer wired (PA8, TIM1_CH1). `tools/bringup/buzzer_test` plays the Flintstones theme once with the volume stepping down every 4 notes and a TFT readout of note, step and duty. **Buzzer volume (OQ-48): user setting 0 to 100 %, default 50 % (100 % is loud), mapped to 0 to 50 % PWM duty because a piezo is loudest at 50 % duty.** `GlobalCfg.volume` already exists in `Settings`; define it as this percent before the Phase 1 freeze.
+- `display_rotation` 0 is the correct orientation (180 [verify]). The radio works and the user reports that all bring-up tests passed. The nRF24L01 is wired (the earlier "not wired yet" is stale).
+- Program port: the external port can be an extension of the SWD upload pins already in use (design-hardware.md section 3); pinout [verify].
+- Phase 0 exit items now look largely met by user report. The phase is not advanced; the user's decision is pending. Unconfirmed items are listed in `design-roadmap.md` section 5.
+
 ## Still open
+- OQ-47 (keep or drop the USB-A host port J502): decided GO, keep J502 (user-reported 2026-12-23). No longer open.
 - No design decisions are open. Open items are facts to verify and hardware to choose: the Black Pill regulator and 32.768 kHz crystal on PC14/PC15 (probably harmless, see design-hardware.md section 2), module datasheet PA figures, whether to keep the SMA bulkhead J301 in the schematic (you chose the stock module antenna; the U.FL jumper J302 is removed), and the TCA9555 module or adapter (OPEN). Hopping (OQ-09) is deferred to Phase 5c; its root cause is unknown.
 
 ## Status

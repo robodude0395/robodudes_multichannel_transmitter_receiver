@@ -1,6 +1,6 @@
 # Bill of Materials (receiver)
 
-- Generated: 2026-11-23
+- Generated: 2026-12-08
 - Source: `hardware/receiver/receiver.kicad_sch` (all sheets)
 - Regenerate: `python3 hardware/tools/make_bom.py receiver`
 
@@ -36,7 +36,7 @@
 
 | Qty | Value | Description | References | Footprint |
 |---|---|---|---|---|
-| 1 | 6.2k | Divider bottom, 1% | R2 | - |
+| 1 | 5.1k | Divider bottom, 1% | R2 | - |
 | 1 | 100k | Divider top, 1% | R1 | - |
 
 ## Capacitors

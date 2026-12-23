@@ -49,7 +49,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge."
+			(property "Description" "WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right; drawn top to bottom as P1.1..P1.20 = pins 40..21, matching the silkscreen), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge."
 				(at 0 0 0)
 				(effects
 					(font
@@ -555,7 +555,7 @@
 					)
 				)
 				(pin passive line
-					(at 15.24 25.4 180)
+					(at 15.24 -22.86 180)
 					(length 2.54)
 					(name "VBAT"
 						(effects
@@ -573,7 +573,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 22.86 180)
+					(at 15.24 -20.32 180)
 					(length 2.54)
 					(name "PC13"
 						(effects
@@ -591,7 +591,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 20.32 180)
+					(at 15.24 -17.78 180)
 					(length 2.54)
 					(name "PC14"
 						(effects
@@ -609,7 +609,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 17.78 180)
+					(at 15.24 -15.24 180)
 					(length 2.54)
 					(name "PC15"
 						(effects
@@ -627,7 +627,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 15.24 180)
+					(at 15.24 -12.7 180)
 					(length 2.54)
 					(name "NRST"
 						(effects
@@ -645,7 +645,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 12.7 180)
+					(at 15.24 -10.16 180)
 					(length 2.54)
 					(name "PA0"
 						(effects
@@ -663,7 +663,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 10.16 180)
+					(at 15.24 -7.62 180)
 					(length 2.54)
 					(name "PA1"
 						(effects
@@ -681,7 +681,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 7.62 180)
+					(at 15.24 -5.08 180)
 					(length 2.54)
 					(name "PA2"
 						(effects
@@ -699,7 +699,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 5.08 180)
+					(at 15.24 -2.54 180)
 					(length 2.54)
 					(name "PA3"
 						(effects
@@ -717,7 +717,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 2.54 180)
+					(at 15.24 0 180)
 					(length 2.54)
 					(name "PA4"
 						(effects
@@ -735,7 +735,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 0.0 180)
+					(at 15.24 2.54 180)
 					(length 2.54)
 					(name "PA5"
 						(effects
@@ -753,7 +753,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -2.54 180)
+					(at 15.24 5.08 180)
 					(length 2.54)
 					(name "PA6"
 						(effects
@@ -771,7 +771,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -5.08 180)
+					(at 15.24 7.62 180)
 					(length 2.54)
 					(name "PA7"
 						(effects
@@ -789,7 +789,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -7.62 180)
+					(at 15.24 10.16 180)
 					(length 2.54)
 					(name "PB0"
 						(effects
@@ -807,7 +807,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -10.16 180)
+					(at 15.24 12.7 180)
 					(length 2.54)
 					(name "PB1"
 						(effects
@@ -825,7 +825,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -12.7 180)
+					(at 15.24 15.24 180)
 					(length 2.54)
 					(name "PB2"
 						(effects
@@ -843,7 +843,7 @@
 					)
 				)
 				(pin bidirectional line
-					(at 15.24 -15.24 180)
+					(at 15.24 17.78 180)
 					(length 2.54)
 					(name "PB10"
 						(effects
@@ -861,7 +861,7 @@
 					)
 				)
 				(pin power_in line
-					(at 15.24 -17.78 180)
+					(at 15.24 20.32 180)
 					(length 2.54)
 					(name "3V3"
 						(effects
@@ -879,7 +879,7 @@
 					)
 				)
 				(pin power_in line
-					(at 15.24 -20.32 180)
+					(at 15.24 22.86 180)
 					(length 2.54)
 					(name "GND"
 						(effects
@@ -897,7 +897,7 @@
 					)
 				)
 				(pin passive line
-					(at 15.24 -22.86 180)
+					(at 15.24 25.4 180)
 					(length 2.54)
 					(name "5V"
 						(effects
@@ -1954,7 +1954,7 @@
 				)
 			)
 		)
-		(property "Description" "WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge."
+		(property "Description" "WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right; drawn top to bottom as P1.1..P1.20 = pins 40..21, matching the silkscreen), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge."
 			(at 210.82 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -2111,7 +2111,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 254 105.41 0)
+		(at 254 77.47 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2119,7 +2119,7 @@
 		(dnp no)
 		(uuid "a8646001-0792-4e1a-b354-a902f5ad9de6")
 		(property "Reference" "R201"
-			(at 276.86 104.14 0)
+			(at 276.86 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2129,7 +2129,7 @@
 			)
 		)
 		(property "Value" "100k (PB2/BOOT1 pull-down)"
-			(at 276.86 106.68 0)
+			(at 276.86 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2139,7 +2139,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 254 105.41 0)
+			(at 254 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2150,7 +2150,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 105.41 0)
+			(at 254 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2161,7 +2161,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 254 105.41 0)
+			(at 254 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2351,7 +2351,7 @@
 		)
 	)
 	(no_connect
-		(at 228.6 63.5)
+		(at 228.6 111.76)
 		(uuid "d89eb216-a03a-451c-9ec6-cc476f752cde")
 	)
 	(symbol
@@ -2506,7 +2506,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 245.11 106.68 0)
+		(at 236.22 68.58 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2514,7 +2514,7 @@
 		(dnp no)
 		(uuid "4bef83f1-4798-4e62-aa47-7661bacb23db")
 		(property "Reference" "#PWR0203"
-			(at 245.11 106.68 0)
+			(at 236.22 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2525,7 +2525,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 245.11 102.87 0)
+			(at 240.72 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2535,7 +2535,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 245.11 106.68 0)
+			(at 236.22 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2546,7 +2546,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 245.11 106.68 0)
+			(at 236.22 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2557,7 +2557,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 245.11 106.68 0)
+			(at 236.22 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2581,7 +2581,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 233.68 109.22 0)
+		(at 231.14 66.04 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2589,7 +2589,7 @@
 		(dnp no)
 		(uuid "664e1238-baa8-4896-b23d-c802db474b90")
 		(property "Reference" "#PWR0204"
-			(at 233.68 109.22 0)
+			(at 231.14 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2600,7 +2600,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 233.68 113.03 0)
+			(at 236.22 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2610,7 +2610,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 233.68 109.22 0)
+			(at 231.14 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2621,7 +2621,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 233.68 109.22 0)
+			(at 231.14 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2632,7 +2632,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 233.68 109.22 0)
+			(at 231.14 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2751,7 +2751,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 254 109.22 0)
+		(at 254 81.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2759,7 +2759,7 @@
 		(dnp no)
 		(uuid "5a10ec8e-67c9-44ae-8540-7f9da3d64485")
 		(property "Reference" "#PWR0206"
-			(at 254 109.22 0)
+			(at 254 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2770,7 +2770,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 254 113.03 0)
+			(at 254 85.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2780,7 +2780,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 254 109.22 0)
+			(at 254 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2791,7 +2791,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 254 109.22 0)
+			(at 254 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2802,7 +2802,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 254 109.22 0)
+			(at 254 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2846,7 +2846,7 @@
 		)
 		(uuid "9f146474-e010-4afe-9512-3cb711d6e1c1")
 	)
-	(text "- Pin numbers follow the Black Pill table [verify]\n- PB2 is BOOT1 and must read low (R201), no other use\n- PA9/PA10 on the program port, SWD on J202 (3V3 sense via R203)\n- PB6/PB7 = I2C1 (TCA9555); NRF_CE PC14, NRF_IRQ PB1, USB_PRESENT PC15\n- 5V pins 18/40 on +5V from the PowerBoost; 3V3 comes from the Black Pill LDO\n- PA0 is the board KEY button; never use the Black Pill USB-C with the USB-A host"
+	(text "- Pin numbers follow the Black Pill table [verify]\n- PB2 is BOOT1 and must read low (R201), no other use\n- PA9/PA10 on the program port, SWD on J202 (3V3 sense via R203)\n- PB6/PB7 = I2C1 (TCA9555); NRF_CE PC14, NRF_IRQ PB1, USB_PRESENT PC15\n- 5V pins 18/40 on +5V from the XL63000; 3V3 comes from the Black Pill LDO\n- PA0 is the board KEY button; never use the Black Pill USB-C with the USB-A host"
 		(exclude_from_sim no)
 		(at 144.78 153.67 0)
 		(effects
@@ -2890,7 +2890,7 @@
 		(uuid "266f13b6-14ee-4ac9-a323-0da0128bf3aa")
 	)
 	(global_label "LCD_RST"
-		(at 228.6 66.04 0)
+		(at 228.6 109.22 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2910,7 +2910,7 @@
 		(uuid "73f3aec0-8578-4df6-9f3f-fb19cdccc7ab")
 	)
 	(global_label "NRF_CE"
-		(at 228.6 68.58 0)
+		(at 228.6 106.68 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2930,7 +2930,7 @@
 		(uuid "37483103-b155-4de4-953f-f178f796b97e")
 	)
 	(global_label "USB_PRESENT"
-		(at 228.6 71.12 0)
+		(at 228.6 104.14 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2950,7 +2950,7 @@
 		(uuid "e0af7f63-6ffb-42af-9fbb-c74585901f11")
 	)
 	(global_label "NRST"
-		(at 228.6 73.66 0)
+		(at 228.6 101.6 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2970,7 +2970,7 @@
 		(uuid "dbfddda7-8b86-48cd-8156-81886b944840")
 	)
 	(global_label "AXIS1"
-		(at 228.6 76.2 0)
+		(at 228.6 99.06 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2990,7 +2990,7 @@
 		(uuid "dac2ed32-5e0e-4cfa-a737-744977bd4a68")
 	)
 	(global_label "AXIS2"
-		(at 228.6 78.74 0)
+		(at 228.6 96.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3010,7 +3010,7 @@
 		(uuid "4ca6532f-b295-444e-8c94-06f28146b062")
 	)
 	(global_label "AXIS3"
-		(at 228.6 81.28 0)
+		(at 228.6 93.98 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3030,7 +3030,7 @@
 		(uuid "5ff55d7b-822c-41be-85fe-8ab071fc198b")
 	)
 	(global_label "AXIS4"
-		(at 228.6 83.82 0)
+		(at 228.6 91.44 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3050,7 +3050,7 @@
 		(uuid "00658a23-fbd8-4f57-86e9-ea5b09dad3bf")
 	)
 	(global_label "AXIS5"
-		(at 228.6 86.36 0)
+		(at 228.6 88.9 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3070,7 +3070,7 @@
 		(uuid "ed9ee3b1-5ce8-4b2a-be27-db43e0063274")
 	)
 	(global_label "AXIS6"
-		(at 228.6 88.9 0)
+		(at 228.6 86.36 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3090,7 +3090,7 @@
 		(uuid "b3e0b9a2-2fb7-40ff-8e40-b2ec65dfebab")
 	)
 	(global_label "POT1"
-		(at 228.6 91.44 0)
+		(at 228.6 83.82 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3110,7 +3110,7 @@
 		(uuid "cfd7731f-24e7-4387-b450-495999403028")
 	)
 	(global_label "POT2"
-		(at 228.6 93.98 0)
+		(at 228.6 81.28 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3130,7 +3130,7 @@
 		(uuid "1c61dd10-7403-4191-9cd8-271e3662d1dd")
 	)
 	(global_label "VBAT_SENSE"
-		(at 228.6 96.52 0)
+		(at 228.6 78.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3150,7 +3150,7 @@
 		(uuid "7f529bbf-c966-4c66-bdc0-065d0cc9d908")
 	)
 	(global_label "NRF_IRQ"
-		(at 228.6 99.06 0)
+		(at 228.6 76.2 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3180,7 +3180,7 @@
 		(uuid "e2def9e8-af78-413f-b532-6b03cb904e5a")
 	)
 	(global_label "LCD_DC"
-		(at 228.6 104.14 0)
+		(at 228.6 71.12 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3386,12 +3386,6 @@
 		(uuid "a86f1c5d-8d68-417e-8a94-c5e1cbbdfa3f")
 	)
 	(junction
-		(at 245.11 106.68)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "97393dd1-d9df-478b-8aab-a229ae9fa069")
-	)
-	(junction
 		(at 245.11 116.84)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3458,17 +3452,6 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 63.5)
-			(xy 228.6 63.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "36ddc2ba-090d-48f9-add4-046ef0f42284")
-	)
-	(wire
-		(pts
 			(xy 226.06 111.76)
 			(xy 228.6 111.76)
 		)
@@ -3476,7 +3459,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b45a0e80-7a12-42cd-819a-f7582f0f8448")
+		(uuid "36ddc2ba-090d-48f9-add4-046ef0f42284")
 	)
 	(wire
 		(pts
@@ -3488,28 +3471,6 @@
 			(type default)
 		)
 		(uuid "f1194826-337f-4d6c-a06f-32622e7d0eed")
-	)
-	(wire
-		(pts
-			(xy 226.06 106.68)
-			(xy 245.11 106.68)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5ed4ed0b-2b8e-4df8-97ae-94c73aa26b4a")
-	)
-	(wire
-		(pts
-			(xy 226.06 109.22)
-			(xy 233.68 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "819f2425-652d-4a41-b73e-f1dcb932c901")
 	)
 	(wire
 		(pts
@@ -3568,8 +3529,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 101.6)
-			(xy 254 101.6)
+			(xy 226.06 73.66)
+			(xy 254 73.66)
 		)
 		(stroke
 			(width 0)
@@ -3634,8 +3595,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 66.04)
-			(xy 228.6 66.04)
+			(xy 226.06 109.22)
+			(xy 228.6 109.22)
 		)
 		(stroke
 			(width 0)
@@ -3656,8 +3617,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 68.58)
-			(xy 228.6 68.58)
+			(xy 226.06 106.68)
+			(xy 228.6 106.68)
 		)
 		(stroke
 			(width 0)
@@ -3678,8 +3639,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 71.12)
-			(xy 228.6 71.12)
+			(xy 226.06 104.14)
+			(xy 228.6 104.14)
 		)
 		(stroke
 			(width 0)
@@ -3700,8 +3661,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 73.66)
-			(xy 228.6 73.66)
+			(xy 226.06 101.6)
+			(xy 228.6 101.6)
 		)
 		(stroke
 			(width 0)
@@ -3722,8 +3683,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 76.2)
-			(xy 228.6 76.2)
+			(xy 226.06 99.06)
+			(xy 228.6 99.06)
 		)
 		(stroke
 			(width 0)
@@ -3744,8 +3705,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 78.74)
-			(xy 228.6 78.74)
+			(xy 226.06 96.52)
+			(xy 228.6 96.52)
 		)
 		(stroke
 			(width 0)
@@ -3766,8 +3727,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 81.28)
-			(xy 228.6 81.28)
+			(xy 226.06 93.98)
+			(xy 228.6 93.98)
 		)
 		(stroke
 			(width 0)
@@ -3788,8 +3749,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 83.82)
-			(xy 228.6 83.82)
+			(xy 226.06 91.44)
+			(xy 228.6 91.44)
 		)
 		(stroke
 			(width 0)
@@ -3810,8 +3771,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 86.36)
-			(xy 228.6 86.36)
+			(xy 226.06 88.9)
+			(xy 228.6 88.9)
 		)
 		(stroke
 			(width 0)
@@ -3832,8 +3793,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 88.9)
-			(xy 228.6 88.9)
+			(xy 226.06 86.36)
+			(xy 228.6 86.36)
 		)
 		(stroke
 			(width 0)
@@ -3854,8 +3815,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 91.44)
-			(xy 228.6 91.44)
+			(xy 226.06 83.82)
+			(xy 228.6 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3876,8 +3837,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 93.98)
-			(xy 228.6 93.98)
+			(xy 226.06 81.28)
+			(xy 228.6 81.28)
 		)
 		(stroke
 			(width 0)
@@ -3898,8 +3859,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 96.52)
-			(xy 228.6 96.52)
+			(xy 226.06 78.74)
+			(xy 228.6 78.74)
 		)
 		(stroke
 			(width 0)
@@ -3920,8 +3881,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 99.06)
-			(xy 228.6 99.06)
+			(xy 226.06 76.2)
+			(xy 228.6 76.2)
 		)
 		(stroke
 			(width 0)
@@ -3953,8 +3914,8 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 104.14)
-			(xy 228.6 104.14)
+			(xy 226.06 71.12)
+			(xy 228.6 71.12)
 		)
 		(stroke
 			(width 0)
@@ -4375,30 +4336,8 @@
 		)
 		(uuid "2c497606-7e32-4bb9-8608-445fcf0bf714")
 	)
-	(wire
-		(pts
-			(xy 228.6 111.76)
-			(xy 228.6 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cb4d60d8-67f9-48b2-a5c2-b8861dc7ef03")
-	)
-	(wire
-		(pts
-			(xy 228.6 114.3)
-			(xy 238.76 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "88507b62-e615-43fa-92f4-38d210993a70")
-	)
 	(global_label "+5V"
-		(at 238.76 114.3 0)
+		(at 228.6 63.5 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4406,17 +4345,6 @@
 			(justify left)
 		)
 		(uuid "079222d2-1608-4283-8633-8b8fc76767f8")
-	)
-	(wire
-		(pts
-			(xy 245.11 106.68)
-			(xy 245.11 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "43e91e04-8e9f-4d3a-81df-b013ee658e9c")
 	)
 	(wire
 		(pts
@@ -4517,6 +4445,114 @@
 			(project "transmitter"
 				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/4bedd872-fc65-489a-a88a-62d82545ca27"
 					(reference "#FLG0221")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 226.06 63.5)
+			(xy 228.6 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid fc280ad8-dd29-4d5b-9c87-62f8c8f3cf34)
+	)
+	(wire
+		(pts
+			(xy 226.06 66.04)
+			(xy 231.14 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid d3910e4e-fdc1-4c7c-92f9-2d7e98580a39)
+	)
+	(wire
+		(pts
+			(xy 226.06 68.58)
+			(xy 236.22 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid 4e93b02a-69cb-40d0-87cb-85de886b8bc4)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 245.11 111.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid 2958ee91-123c-4f59-b97c-7f041fb257c9)
+		(property "Reference" "#PWR0209"
+			(at 245.11 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 240.03 111.76 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 245.11 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 245.11 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 245.11 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid b018c39f-6a29-4bee-a480-fff0b90561a5)
+		)
+		(instances
+			(project "transmitter"
+				(path "/4a5aebb3-a91a-4fdb-a16a-21a9679c4afb/4bedd872-fc65-489a-a88a-62d82545ca27"
+					(reference "#PWR0209")
 					(unit 1)
 				)
 			)

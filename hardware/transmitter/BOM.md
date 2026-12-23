@@ -1,6 +1,6 @@
 # Bill of Materials (transmitter)
 
-- Generated: 2026-11-23
+- Generated: 2026-12-08
 - Source: `hardware/transmitter/transmitter.kicad_sch` (all sheets)
 - Regenerate: `python3 hardware/tools/make_bom.py transmitter`
 
@@ -8,7 +8,7 @@
 
 | Section | Lines | Parts |
 |---|---|---|
-| Modules | 5 | 5 |
+| Modules | 6 | 6 |
 | ICs | 1 | 1 |
 | Resistors | 15 | 36 |
 | Capacitors | 11 | 19 |
@@ -18,17 +18,18 @@
 | Switches | 1 | 1 |
 | Buzzer/audio | 1 | 1 |
 | Miscellaneous | 1 | 1 |
-| **Total** | **53** | **85** |
+| **Total** | **54** | **86** |
 
 ## Modules
 
 | Qty | Value | Description | References | Footprint |
 |---|---|---|---|---|
 | 1 | Black Pill STM32F411 | WeAct Black Pill STM32F411CEU6 (v3.x). Pins 1-20 = header P2.1-P2.20 (left), 21-40 = P1.20..P1.1 (right), 41-44 = SWD header P3.1-P3.4, B0 = BOOT0 button pad (no header pin). Source: github.com/hojoonch/BlackPill_WeAct-BlackPill-STM32F411CEU6-KiCad-Library validation/pinout_and_geometry.csv. [verify] left/right edge. | U1 | - |
+| 1 | IP2312 USB-C charger | IP2312 USB-C single-cell charger module, 4.2 V version only (4.35 V overcharges a standard 18650), 5 V in, charge current set by a resistor on the module (about 2 A), no load sharing | U101 | Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical |
 | 1 | nRF24L01+ PA/LNA module | nRF24L01+ PA+LNA module on a plain 2x4 socket | U301 | Connector_PinSocket_2.54mm:PinSocket_2x04_P2.54mm_Vertical |
-| 1 | PowerBoost 1000C | Adafruit PowerBoost 1000C module #2465: charger, 5 V boost, load sharing. Pins by name [verify] header order | U101 | Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical |
 | 1 | ST7735 160x128 landscape | 1.8 in ST7735S SPI TFT module; LED is a logic input (high = on) | U501 | - |
 | 1 | TCA9555PWR | OPEN: TCA9555 module or adapter not verified (SMD chip, user to choose) | U404 | - |
+| 1 | XL63000-5V | XL63000 buck-boost module (TPS63000 based) set to 5 V by its solder bridges, 1.6 A headline, less from a 1S cell [verify] | U102 | Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical |
 
 ## ICs
 
@@ -76,7 +77,7 @@
 
 | Qty | Value | Description | References | Footprint |
 |---|---|---|---|---|
-| 1 | Ferrite 600R@100MHz | Axial ferrite bead, low DCR: filters PowerBoost ripple | FB301 | - |
+| 1 | Ferrite 600R@100MHz | Axial ferrite bead, low DCR: filters XL63000 ripple | FB301 | - |
 | 1 | Ferrite (analog 3V3, match VDDA) | Ferrite bead | FB401 | - |
 
 ## Diodes and transistors
@@ -85,7 +86,7 @@
 |---|---|---|---|---|
 | 4 | 1N4148 | Signal diode steering clamp, DO-35 | D503-D506 | Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal |
 | 1 | 2N3904 | Buzzer driver NPN, TO-92 (pin 1 E, 2 B, 3 C), bench-check the lot | Q502 | Package_TO_SOT_THT:TO-92_Inline |
-| 1 | P6KE6.8A | TVS on the PowerBoost USB pad, ESD clamp only (not over-voltage protection); same part as D502 | D101 | Diode_THT:D_DO-15_P10.16mm_Horizontal |
+| 1 | P6KE6.8A | TVS on the charger module VBUS input, ESD clamp only (not over-voltage protection); same part as D502 | D101 | Diode_THT:D_DO-15_P10.16mm_Horizontal |
 | 1 | P6KE6.8A | TVS on HOST_VBUS, same part as D101 | D502 | Diode_THT:D_DO-15_P10.16mm_Horizontal |
 
 ## Connectors
@@ -109,7 +110,7 @@
 
 | Qty | Value | Description | References | Footprint |
 |---|---|---|---|---|
-| 1 | Power switch | Hard power switch: closed pulls PowerBoost EN to GND = power off | SW101 | - |
+| 1 | Power switch | Hard power switch in series with the cell positive line: closed = on | SW101 | - |
 
 ## Buzzer/audio
 

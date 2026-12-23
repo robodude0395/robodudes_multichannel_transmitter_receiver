@@ -224,7 +224,7 @@
 		)
 		(uuid "3b179303-5f66-4244-a9f4-8d74410eadaa")
 	)
-	(text "PowerBoost 1000C, 5 V rail,\nradio LDO, USB host fuse"
+	(text "XL63000 5 V buck-boost, IP2312 charger,\n5 V rail, radio LDO, USB host fuse"
 		(exclude_from_sim no)
 		(at 30.48 152.4 0)
 		(effects

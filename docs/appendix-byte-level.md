@@ -64,7 +64,7 @@ These vectors were recomputed for v5 with an independent script and match.
 | 24-25 / 26 | 2 / 1 | `vscale_q15` (32768 = 1.0) / CRC-8 of 23 to 25 |
 | 27 / 28 | 1 / 1 | `cell_count_override` (0 or 0xFF = auto, 2 to 4) / CRC-8 of address 27 |
 
-One byte is written per main-loop pass when `eeprom_is_ready()` (3.4 ms per byte [checked]); interrupts stay on so servo pulses stay clean. Voltage maths without overflow (pack divider 100k over 6.2k, ratio 6.2/106.2, taken before the BEC; 32-bit): `pin_mv = raw * 1100 / 1023` (at most 1100); `pack_mv = pin_mv * 106200 / 6200` (the product is at most 116,820,000 and `pack_mv` at most 18,843, both fit `uint32_t`); `reported_mv = pack_mv * scale_q15 / 32768` (the product is at most 771,000,000, fits `uint32_t`). 16.8 V gives about 0.981 V at the pin. Cell count at power-up: `n = (pack_mv + 4249) / 4250` (ceiling of `pack_mv / 4250`), clamped to 2 to 4, accepted only if `pack_mv / n >= 2500`; `cell_count_override` replaces `n` when set. Low-voltage flag: `pack_mv < n * rx_alarm_mv` (`rx_alarm_mv` per cell, default 3300). Calibrate command: `scale_q15 = ref_mv * 32768 / uncalibrated_mv`, accepted 26214 to 40960 (0.80 to 1.25), reference 5000 to 17000 mV.
+One byte is written per main-loop pass when `eeprom_is_ready()` (3.4 ms per byte [checked]); interrupts stay on so servo pulses stay clean. Voltage maths without overflow (pack divider 100k over 5.1k, ratio 5.1/105.1, taken before the BEC; 32-bit): `pin_mv = raw * 1100 / 1023` (at most 1100); `pack_mv = pin_mv * 105100 / 5100` (the product is at most 115,610,000 and `pack_mv` at most 22,666, both fit `uint32_t`); `reported_mv = pack_mv * scale_q15 / 32768` (the product is at most 928,399,360, fits `uint32_t`). 16.8 V gives about 0.815 V at the pin. Cell count at power-up: `n = (pack_mv + 4249) / 4250` (ceiling of `pack_mv / 4250`), clamped to 2 to 4, accepted only if `pack_mv / n >= 2500`; `cell_count_override` replaces `n` when set. Low-voltage flag: `pack_mv < n * rx_alarm_mv` (`rx_alarm_mv` per cell, default 3300). Calibrate command: `scale_q15 = ref_mv * 32768 / uncalibrated_mv`, accepted 26214 to 40960 (0.80 to 1.25), reference 5000 to 17000 mV.
 
 ## A5. Settings and persisted structs
 
@@ -84,8 +84,9 @@ struct CalRecord  { uint16_t min, centre, max; uint8_t centring, deadband_pm /*d
 struct GlobalCfg  { uint32_t last_bind_id; uint8_t last_slot, last_rf_channel, last_rate_code;
                     uint8_t module_type /*0 standard, 1 PA/LNA*/, extreme_ack, medium_pa[2] /*per module type*/, power_measured;
                     int8_t power_dbm[4], antenna_gain_dbi_x2;
-                    uint8_t brightness, volume, mute, display_rotation, pad[3]; };   // 24 B
+                    uint8_t brightness, volume /*buzzer, percent 0..100, DEFAULT 50 (OQ-48)*/, mute, display_rotation, pad[3]; };   // 24 B
 // Settings: ModelHeader 24 + ch[10] 100 + in[64] 640 + radio 28 + cal[16] 160 + global 24 = 976 B
+// volume: user percent 0..100 (clamp), default 50. Buzzer PWM duty = volume / 2 percent (100 % volume = 50 % duty, the loudest point of a passive piezo, never above). The field already exists, so the 976 B layout is unchanged; its unit and default must be fixed before the Phase 1 freeze.
 // cal[0..7] = onboard analog axes and pots, cal[8..15] = first 8 axes of the connected USB gamepad.
 struct Tone { uint16_t freq_hz, dur_ms; uint8_t critical, pad; };           // 6 B
 struct FactoryRecord { uint32_t magic /*0xFAC70001*/; uint16_t battery_cal_q15 /*29491..36045*/, battery_ref_mv;
@@ -147,7 +148,7 @@ Column and row offsets are per module variant in `kPanelOffset[variant][rotation
 | nRF24 SCK, MISO, MOSI, CSN, CE, IRQ | D13, D12, D11, D10, D9, D2 (INT0) |
 | Servo outputs 1 to 6 | D3, D4, D5, D6, D7, D8 |
 | Servo outputs 7 and 8 | A1, A2 |
-| Pack voltage sense (only if fitted) | A0, 100k/6.2k divider from the pack before the BEC, 100 nF at the pin, internal 1.1 V reference [checked] |
+| Pack voltage sense (only if fitted) | A0, 100k/5.1k divider from the pack before the BEC, 100 nF at the pin, internal 1.1 V reference [checked] |
 | Bind button | A3 to GND, pull-up |
 | CH9 and CH10 digital outputs (if OQ-05 option B) | A4, A5 |
 

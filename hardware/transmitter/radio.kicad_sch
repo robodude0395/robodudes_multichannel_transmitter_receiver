@@ -1599,7 +1599,7 @@
 				)
 			)
 		)
-		(property "Description" "Axial ferrite bead, low DCR: filters PowerBoost ripple"
+		(property "Description" "Axial ferrite bead, low DCR: filters XL63000 ripple"
 			(at 53.34 50.8 0)
 			(hide yes)
 			(show_name no)
